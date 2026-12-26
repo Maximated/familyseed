@@ -671,6 +671,7 @@
     "locateLink": "Locate places…"
   },
   "locatePlaces": {
+    "openLabel": "Locate places on the map",
     "title": "Locate unplaced places",
     "intro": "Each row is a hand-typed place that is not on the map yet. Review the proposal and confirm it, or change the search to refine it.",
     "empty": "Every place in the tree is located.",

@@ -90,6 +90,89 @@ async function searchPhoton(
   return results;
 }
 
+// Fallback for the bulk locate pass only. The public Photon instance has
+// been unreachable for stretches (connection refused), and every lookup then
+// came back empty — even for towns like Torrejón de Ardoz. Nominatim's usage
+// policy allows one-off lookups but forbids autocomplete and caps clients at
+// 1 request/second, so it is never used for search-as-you-type and calls
+// are serialized through a 1.1s gate.
+const NOMINATIM_URL = (process.env.NOMINATIM_URL || "https://nominatim.openstreetmap.org").replace(/\/$/, "");
+const NOMINATIM_MIN_INTERVAL_MS = 1100;
+const nominatimCache = new Map<string, { at: number; results: PlaceSuggestion[] }>();
+let nominatimGate: Promise<void> = Promise.resolve();
+
+function nominatimSlot(): Promise<void> {
+  const slot = nominatimGate;
+  nominatimGate = slot.then(() => new Promise((resolve) => setTimeout(resolve, NOMINATIM_MIN_INTERVAL_MS)));
+  return slot;
+}
+
+type NominatimResult = {
+  lat: string;
+  lon: string;
+  name?: string;
+  display_name: string;
+  address?: Record<string, string | undefined>;
+};
+
+function nominatimLabel(result: NominatimResult): string {
+  const a = result.address ?? {};
+  const parts = [
+    result.name || a.city || a.town || a.village || a.hamlet || a.municipality,
+    a.county,
+    a.state,
+    a.country,
+  ];
+  const unique: string[] = [];
+  for (const part of parts) {
+    if (part && !unique.includes(part)) unique.push(part);
+  }
+  return unique.length > 0 ? unique.join(", ") : result.display_name;
+}
+
+async function searchNominatim(query: string, lang: string | undefined): Promise<PlaceSuggestion[]> {
+  // "Skarżysko/Kamienna"-style separators trip the parser; a space doesn't.
+  const q = query.replace(/[/\\]+/g, " ").replace(/\s+/g, " ").trim();
+  // No regional bias, unlike Photon: Nominatim only offers a viewbox, and
+  // that ranks any village inside it above the well-known city outside it
+  // ("Tarnów" proposed hamlets over the city). Its own importance order is
+  // the better default here.
+  const cacheKey = `${lang ?? ""}:${q.toLowerCase()}`;
+  const cached = nominatimCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.results;
+
+  await nominatimSlot();
+  const params = new URLSearchParams({ q, format: "jsonv2", limit: "6", addressdetails: "1", featureType: "settlement" });
+  const response = await fetch(`${NOMINATIM_URL}/search?${params}`, {
+    headers: {
+      "User-Agent": "FamilySeed (self-hosted family tree app)",
+      ...(lang ? { "Accept-Language": lang } : {}),
+    },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error(`Nominatim respondió ${response.status}`);
+
+  const body = (await response.json()) as NominatimResult[];
+  const results = body
+    .map((result) => ({
+      label: nominatimLabel(result),
+      lat: Number(result.lat),
+      lng: Number(result.lon),
+      source: "osm" as const,
+    }))
+    .filter((result) => result.label && Number.isFinite(result.lat) && Number.isFinite(result.lng))
+    // A town and its same-named county/municipality come back as separate
+    // hits with identical labels — keep the first (Nominatim ranks the
+    // settlement itself higher).
+    .filter((result, i, all) => all.findIndex((other) => other.label === result.label) === i);
+
+  if (nominatimCache.size >= CACHE_MAX_ENTRIES) {
+    nominatimCache.delete(nominatimCache.keys().next().value!);
+  }
+  nominatimCache.set(cacheKey, { at: Date.now(), results });
+  return results;
+}
+
 // Rough centre of the places this tree already located, used to bias the
 // geocoder towards the family's own region — so "madr" offers Madrid before
 // a same-prefix village in France once the tree has a few Spanish places.
@@ -237,7 +320,7 @@ export default async function placeRoutes(fastify: FastifyInstance) {
   });
 
   fastify.get("/search", async (request) => {
-    const { q, lang } = request.query as { q?: string; lang?: string };
+    const { q, lang, bulk } = request.query as { q?: string; lang?: string; bulk?: string };
     const query = q?.trim() ?? "";
     if (query.length < 2) return [];
 
@@ -251,6 +334,14 @@ export default async function placeRoutes(fastify: FastifyInstance) {
       // The geocoder being down/slow must never block typing a place —
       // the field still works as plain text, just without suggestions.
       request.log.warn({ err: error }, "Photon place search failed");
+    }
+
+    if (remote.length === 0 && bulk === "1") {
+      try {
+        remote = await searchNominatim(query, lang);
+      } catch (error) {
+        request.log.warn({ err: error }, "Nominatim place search failed");
+      }
     }
 
     const seen = new Set(local.map((s) => s.label));

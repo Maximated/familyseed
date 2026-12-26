@@ -1087,8 +1087,17 @@ export type PlaceSuggestion = {
   source: "tree" | "osm";
 };
 
-export async function searchPlaces(treeId: string, query: string, signal?: AbortSignal): Promise<PlaceSuggestion[]> {
+// `bulk` marks a one-off lookup (the locate-places pass) rather than
+// search-as-you-type — only those may fall back to Nominatim, whose usage
+// policy forbids autocomplete.
+export async function searchPlaces(
+  treeId: string,
+  query: string,
+  signal?: AbortSignal,
+  options?: { bulk?: boolean },
+): Promise<PlaceSuggestion[]> {
   const params = new URLSearchParams({ q: query, lang: i18n.language });
+  if (options?.bulk) params.set("bulk", "1");
   const res = await apiFetch(`/trees/${treeId}/places/search?${params}`, { signal });
   return parseJsonOrThrow(res);
 }

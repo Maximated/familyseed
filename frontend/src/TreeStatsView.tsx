@@ -17,8 +17,9 @@ import DuplicatesView from "./DuplicatesView";
 import IntegrityIssuesView from "./IntegrityIssuesView";
 import TrashView from "./TrashView";
 import RelationshipWizard from "./RelationshipWizard";
+import LocatePlacesView from "./LocatePlacesView";
 import { StatRow } from "./PersonStatsSection";
-import { AlertTriangleIcon, DuplicatesIcon, Trash2Icon, UnresolvedIcon } from "./Icons";
+import { AlertTriangleIcon, DuplicatesIcon, MapPinIcon, Trash2Icon, UnresolvedIcon } from "./Icons";
 
 type Props = {
   treeId: string;
@@ -60,6 +61,7 @@ export default function TreeStatsView({ treeId, treeName, onClose }: Props) {
   const [wizardIds, setWizardIds] = useState<string[] | null>(null);
   const [noUnrelatedMessage, setNoUnrelatedMessage] = useState(false);
   const [showTrash, setShowTrash] = useState(false);
+  const [showLocatePlaces, setShowLocatePlaces] = useState(false);
 
   function refresh() {
     setRefreshToken((v) => v + 1);
@@ -299,6 +301,10 @@ export default function TreeStatsView({ treeId, treeName, onClose }: Props) {
                     <UnresolvedIcon size={18} />
                     {t("app.unrelatedWizard")}
                   </button>
+                  <button type="button" className="btn-outline tree-stats-action" onClick={() => setShowLocatePlaces(true)}>
+                    <MapPinIcon size={18} />
+                    {t("locatePlaces.openLabel")}
+                  </button>
                   <button type="button" className="btn-outline tree-stats-action" onClick={() => setShowTrash(true)}>
                     <Trash2Icon size={18} />
                     {t("app.trash")}
@@ -376,6 +382,18 @@ export default function TreeStatsView({ treeId, treeName, onClose }: Props) {
       )}
       {showTrash && (
         <TrashView treeId={treeId} onRestored={refresh} onClose={() => setShowTrash(false)} />
+      )}
+      {showLocatePlaces && (
+        <LocatePlacesView
+          treeId={treeId}
+          // Locating only adds coordinates — nothing the stats show changes
+          // per row, so one refresh on close is enough.
+          onLocated={() => {}}
+          onClose={() => {
+            setShowLocatePlaces(false);
+            refresh();
+          }}
+        />
       )}
       {showIntegrity && (
         <IntegrityIssuesView

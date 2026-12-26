@@ -1,0 +1,33 @@
+# FamilySeed
+
+A self-hosted family tree app. See [PRODUCT.md](PRODUCT.md) for who it is for and the product direction.
+
+## Before anything: sync
+
+Work happens from more than one machine. **Run `git fetch` and compare with `origin/main` before analyzing or changing anything.** A local `main` that is behind can be missing whole features; it has happened with the map.
+
+## Stack
+
+- **backend/**: Fastify + Prisma (MySQL/MariaDB) in TypeScript. `npm run dev` (tsx watch), `npm run build` (tsc), `npm run prisma:migrate`.
+- **frontend/**: React 19 + Vite, with i18next for es/en/pl. The visual tree uses `family-chart`, the map uses `leaflet`. `npm run build` runs `tsc -b` and then vite, and `npm run lint` runs oxlint.
+- **Deploy**: Docker image `ghcr.io/maximated/familyseed`, published from `.github/workflows/docker-publish.yml`. `docker-compose.yml` runs app + MariaDB. Production sits behind BunkerWeb (reverse proxy with an antibot challenge).
+- Routes are tree-scoped (`request.treeId`) and live in `backend/src/routes/*.ts`. Changes are recorded with `logChange` (`tree-context.ts`).
+
+## Features and where they live
+
+- **Visual tree**: `TreeView.tsx` (the header holds the map, statistics, export, etc.).
+- **Places and map**:
+  - Every place (`birthPlace`, `deathPlace`, union `unionPlace`) is free text plus optional coordinates `*PlaceLat`/`*PlaceLng`. Typing over a place that was picked from the suggestions clears its coordinates.
+  - `PlaceInput.tsx` gives suggestions while typing. Places already located in the tree come first, then OpenStreetMap through a Photon proxy (`backend/src/routes/places.ts`, `/search`). Results are biased toward the tree's centroid and cached in memory. `PHOTON_URL` lets a deployment use its own geocoder. If the public Photon fails (it has been unreachable for stretches), **only the bulk pass** (`bulk=1`) falls back to Nominatim, which is rate limited to 1 req/s. It must never be used for autocomplete, because its usage policy forbids that. `NOMINATIM_URL` overrides it.
+  - `MapView.tsx` shows the map of births, deaths and unions, with filters, birth→death paths and a "N places not located" notice.
+  - `LocatePlacesView.tsx` is the bulk-locate pass: one row per distinct text (`/unlocated`), with a proposed match and an editable search. Confirming (`/locate`) pins every field that has that exact text. It opens from the map and from Statistics → Tree management.
+  - Coordinates travel through copy between trees, duplicate merge, the backup .zip, GEDCOM (`PLAC.MAP LATI/LONG`) and CSV (`*_lat`/`*_lng` columns).
+- **Statistics and tree management**: `TreeStatsView.tsx` covers duplicates (`DuplicatesView`), unrelated people (`RelationshipWizard`, which also runs after an import), locate places, trash and the integrity checker (`IntegrityIssuesView`, `backend/src/tree-integrity.ts`).
+- **Import/export**: GEDCOM (`gedcom.ts`), CSV (`csv.ts`, `CsvGridImport.tsx`), full backup .zip with media (`routes/backup.ts`), PNG/SVG image export (`ExportImagePanel.tsx`).
+- **Media**: photos and documents for people (`PersonMedia.tsx`) and for unions (family media).
+
+## Conventions
+
+- Every visible string goes through i18n, in all three locales (`frontend/src/locales/{es,en,pl}.json`).
+- Comments explain *why*, not what. Keep the style of the existing comments.
+- The Safari-on-27" monitor quirks and Brave's inverted colors belong to the user's own setup. They are not app bugs to chase.

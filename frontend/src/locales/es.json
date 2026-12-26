@@ -671,6 +671,7 @@
     "locateLink": "Ubicar lugares…"
   },
   "locatePlaces": {
+    "openLabel": "Ubicar lugares en el mapa",
     "title": "Ubicar lugares sin situar",
     "intro": "Cada fila es un lugar escrito a mano que aún no está en el mapa. Revisa la propuesta y confírmala, o cambia la búsqueda para afinar.",
     "empty": "Todos los lugares del árbol están ubicados.",

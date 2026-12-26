@@ -71,7 +71,7 @@ export default function LocatePlacesView({ treeId, onLocated, onClose }: Props) 
     if (!next) return;
     searchingRef.current = true;
     patchRow(next.text, { status: "searching" });
-    searchPlaces(treeId, next.query)
+    searchPlaces(treeId, next.query, undefined, { bulk: true })
       .then((suggestions) => patchRow(next.text, { status: "ready", suggestions, chosen: 0 }))
       .catch(() => patchRow(next.text, { status: "ready", suggestions: [] }))
       .finally(() => {

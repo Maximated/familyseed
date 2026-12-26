@@ -673,6 +673,7 @@
     "unlocated_many": "{{count}} ręcznie wpisanych miejsc nie ma na mapie. Edytuj osoby i wybierz podpowiedź, aby je umieścić."
   },
   "locatePlaces": {
+    "openLabel": "Lokalizuj miejsca na mapie",
     "title": "Lokalizuj nieumieszczone miejsca",
     "intro": "Każdy wiersz to ręcznie wpisane miejsce, którego nie ma jeszcze na mapie. Sprawdź propozycję i potwierdź ją lub zmień wyszukiwanie.",
     "empty": "Wszystkie miejsca w drzewie są zlokalizowane.",
