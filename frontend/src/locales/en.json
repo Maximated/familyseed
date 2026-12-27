@@ -707,7 +707,8 @@
       "clear": "Remove from map",
       "clearConfirm_one": "The location of “{{text}}” ({{count}} record) will be removed and it will go back to “Not located”. Continue?",
       "clearConfirm_other": "The location of “{{text}}” ({{count}} records) will be removed and it will go back to “Not located”. Continue?",
-      "save": "Save location"
+      "save": "Save location",
+      "saveWithName": "Save and use that name"
     }
   }
 }

@@ -707,7 +707,8 @@
       "clear": "Quitar del mapa",
       "clearConfirm_one": "Se quitará la ubicación de «{{text}}» ({{count}} registro), que volverá a «Sin ubicar». ¿Continuar?",
       "clearConfirm_other": "Se quitará la ubicación de «{{text}}» ({{count}} registros), que volverá a «Sin ubicar». ¿Continuar?",
-      "save": "Guardar ubicación"
+      "save": "Guardar ubicación",
+      "saveWithName": "Guardar y usar ese nombre"
     }
   }
 }

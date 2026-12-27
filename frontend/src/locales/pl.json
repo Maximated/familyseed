@@ -717,7 +717,8 @@
       "clearConfirm_few": "Lokalizacja „{{text}}” ({{count}} rekordy) zostanie usunięta i wróci do „Bez lokalizacji”. Kontynuować?",
       "clearConfirm_many": "Lokalizacja „{{text}}” ({{count}} rekordów) zostanie usunięta i wróci do „Bez lokalizacji”. Kontynuować?",
       "clearConfirm_other": "Lokalizacja „{{text}}” ({{count}} rekordu) zostanie usunięta i wróci do „Bez lokalizacji”. Kontynuować?",
-      "save": "Zapisz lokalizację"
+      "save": "Zapisz lokalizację",
+      "saveWithName": "Zapisz i użyj tej nazwy"
     }
   }
 }

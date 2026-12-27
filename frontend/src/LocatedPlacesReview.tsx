@@ -21,11 +21,24 @@ function coordKey(lat: number, lng: number): string {
   return `${lat.toFixed(3)},${lng.toFixed(3)}`;
 }
 
+// Letters NFD doesn't split into base + accent — without this "Bełk" came
+// out as "be k" and never matched its own place name.
+const UNDECOMPOSABLE: Record<string, string> = { ł: "l", đ: "d", ø: "o", ß: "ss", æ: "ae", œ: "oe", ı: "i", ħ: "h", þ: "th" };
+
 function normalize(text: string): string {
   return text
+    .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+    .replace(/[łđøßæœıħþ]/g, (ch) => UNDECOMPOSABLE[ch]);
+}
+
+// Lowercase, accent-free words — any script, so a Cyrillic or Greek name
+// isn't reduced to nothing either.
+function words(text: string): string[] {
+  return normalize(text)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
 }
 
 // A hint, not a verdict: the typed name's first part doesn't appear in what
@@ -33,10 +46,12 @@ function normalize(text: string): string {
 // some other town), but also flags legitimate historical names ("Lemberg"
 // → Lviv) — which is why it only marks the row, never changes anything.
 function looksMismatched(text: string, label: string): boolean {
-  const head = normalize(text.split(",")[0]).replace(/[^a-z0-9]+/g, " ").trim();
-  if (!head) return false;
-  const haystack = normalize(label).replace(/[^a-z0-9]+/g, " ");
-  return !head.split(" ").some((word) => word.length > 2 && haystack.includes(word));
+  // Only words long enough to mean something ("de", "la", "Oz" can't prove
+  // a match, and shouldn't prove a mismatch either).
+  const head = words(text.split(",")[0]).filter((word) => word.length > 2);
+  if (head.length === 0) return false;
+  const haystack = words(label).join(" ");
+  return !head.some((word) => haystack.includes(word));
 }
 
 type Editing = {
@@ -235,6 +250,23 @@ export default function LocatedPlacesReview({ treeId, onChanged }: Props) {
                     </div>
                   )}
                   <div className="located-review-actions">
+                    {/* Moving the pin alone keeps the typed text, which is
+                        wrong when the text itself is the problem ("USA" for
+                        New Haven) — and picking another row's text from
+                        this tree is how two spellings of one place merge. */}
+                    {editing.status === "ready" && editing.suggestions[editing.chosen] && (
+                      <button
+                        type="button"
+                        className="btn-outline"
+                        disabled={busy}
+                        onClick={() => {
+                          const pick = editing.suggestions[editing.chosen];
+                          apply(place.text, { lat: pick.lat, lng: pick.lng, rename: pick.label });
+                        }}
+                      >
+                        {t("locatePlaces.review.saveWithName")}
+                      </button>
+                    )}
                     <button type="button" className="btn-outline" onClick={() => setEditing(null)} disabled={busy}>
                       {t("common.cancel")}
                     </button>
