@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchUnlocatedPlaces, locatePlace, searchPlaces, type PlaceSuggestion } from "./api";
+import IOSToggle from "./IOSToggle";
+import LocatedPlacesReview from "./LocatedPlacesReview";
 
 type Props = {
   treeId: string;
@@ -35,8 +37,17 @@ export default function LocatePlacesView({ treeId, onLocated, onClose }: Props) 
   const [applyingAll, setApplyingAll] = useState(false);
   const [locatedTotal, setLocatedTotal] = useState(0);
   const searchTimers = useRef(new Map<string, number>());
+  const [tab, setTab] = useState<"unlocated" | "review">("unlocated");
+  // Corrections in the review tab can send places back to "unlocated" (or
+  // rename them), so switching back refetches instead of showing stale rows.
+  const [unlocatedVersion, setUnlocatedVersion] = useState(0);
+  const reviewChanged = useRef(false);
+  // Off by default: the typed wording is often deliberate (a historical
+  // name, the way the family always said it), so replacing it is opt-in.
+  const [useFullName, setUseFullName] = useState(false);
 
   useEffect(() => {
+    setLoading(true);
     fetchUnlocatedPlaces(treeId)
       .then((places) =>
         setRows(
@@ -55,7 +66,15 @@ export default function LocatePlacesView({ treeId, onLocated, onClose }: Props) 
       )
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [treeId]);
+  }, [treeId, unlocatedVersion]);
+
+  function switchTab(next: "unlocated" | "review") {
+    if (next === "unlocated" && reviewChanged.current) {
+      reviewChanged.current = false;
+      setUnlocatedVersion((v) => v + 1);
+    }
+    setTab(next);
+  }
 
   function patchRow(text: string, patch: Partial<Row> | ((row: Row) => Partial<Row>)) {
     setRows((prev) => prev.map((r) => (r.text === text ? { ...r, ...(typeof patch === "function" ? patch(r) : patch) } : r)));
@@ -96,7 +115,10 @@ export default function LocatePlacesView({ treeId, onLocated, onClose }: Props) 
     if (!pick) return false;
     patchRow(row.text, { applying: true, error: null });
     try {
-      const { updated } = await locatePlace(treeId, row.text, pick.lat, pick.lng);
+      // Suggestions from this tree already *are* a typed text, so only a
+      // geocoder name is worth swapping in.
+      const rename = useFullName && pick.source === "osm" && pick.label !== row.text ? pick.label : undefined;
+      const { updated } = await locatePlace(treeId, row.text, pick.lat, pick.lng, rename);
       patchRow(row.text, { applying: false, applied: updated });
       setLocatedTotal((n) => n + 1);
       onLocated();
@@ -122,13 +144,44 @@ export default function LocatePlacesView({ treeId, onLocated, onClose }: Props) 
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-panel locate-places-panel" onClick={(e) => e.stopPropagation()}>
         <h2>{t("locatePlaces.title")}</h2>
-        {loading && <p className="status">{t("common.loading")}</p>}
-        {error && <p className="status status-error">{error}</p>}
-        {!loading && !error && rows.length === 0 && <p className="status">{t("locatePlaces.empty")}</p>}
+        <div className="info-panel-tabs" role="tablist">
+          {(["unlocated", "review"] as const).map((key) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={tab === key}
+              className={`info-panel-tab${tab === key ? " info-panel-tab-active" : ""}`}
+              onClick={() => switchTab(key)}
+            >
+              {t(key === "unlocated" ? "locatePlaces.tabUnlocated" : "locatePlaces.tabReview")}
+            </button>
+          ))}
+        </div>
 
-        {rows.length > 0 && (
+        {tab === "review" && (
+          <LocatedPlacesReview
+            treeId={treeId}
+            onChanged={() => {
+              reviewChanged.current = true;
+              onLocated();
+            }}
+          />
+        )}
+
+        {tab === "unlocated" && loading && <p className="status">{t("common.loading")}</p>}
+        {tab === "unlocated" && error && <p className="status status-error">{error}</p>}
+        {tab === "unlocated" && !loading && !error && rows.length === 0 && (
+          <>
+            <p className="status">{t("locatePlaces.empty")}</p>
+            <p className="field-hint">{t("locatePlaces.emptyHint")}</p>
+          </>
+        )}
+
+        {tab === "unlocated" && !loading && rows.length > 0 && (
           <>
             <p className="field-hint">{t("locatePlaces.intro")}</p>
+            <IOSToggle multi checked={useFullName} onChange={() => setUseFullName((v) => !v)} label={t("locatePlaces.useFullName")} />
             <ul className="locate-places-list">
               {rows.map((row) => (
                 <li key={row.text} className={row.applied !== null ? "is-applied" : undefined}>
@@ -184,10 +237,10 @@ export default function LocatePlacesView({ treeId, onLocated, onClose }: Props) 
           </>
         )}
 
-        {locatedTotal > 0 && <p className="field-hint">{t("locatePlaces.done", { count: locatedTotal })}</p>}
+        {tab === "unlocated" && locatedTotal > 0 && <p className="field-hint">{t("locatePlaces.done", { count: locatedTotal })}</p>}
 
         <div className="modal-actions">
-          {remaining.length > 0 && (
+          {tab === "unlocated" && remaining.length > 0 && (
             <button type="button" onClick={handleApplyAll} disabled={applyingAll || proposable.length === 0}>
               {t("locatePlaces.applyAll", { count: proposable.length })}
             </button>

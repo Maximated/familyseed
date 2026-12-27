@@ -674,7 +674,7 @@
   },
   "locatePlaces": {
     "openLabel": "Lokalizuj miejsca na mapie",
-    "title": "Lokalizuj nieumieszczone miejsca",
+    "title": "Lokalizuj miejsca",
     "intro": "Każdy wiersz to ręcznie wpisane miejsce, którego nie ma jeszcze na mapie. Sprawdź propozycję i potwierdź ją lub zmień wyszukiwanie.",
     "empty": "Wszystkie miejsca w drzewie są zlokalizowane.",
     "uses_one": "{{count}} użycie",
@@ -691,6 +691,33 @@
     "uses_few": "{{count}} użycia",
     "uses_many": "{{count}} użyć",
     "applied_few": "Zlokalizowano w {{count}} rekordach.",
-    "applied_many": "Zlokalizowano w {{count}} rekordach."
+    "applied_many": "Zlokalizowano w {{count}} rekordach.",
+    "tabUnlocated": "Bez lokalizacji",
+    "tabReview": "Przejrzyj zlokalizowane",
+    "useFullName": "Przy lokalizowaniu zastąp też tekst pełną nazwą",
+    "emptyHint": "Aby przejrzeć lub poprawić miejsca już na mapie, otwórz „Przejrzyj zlokalizowane”.",
+    "review": {
+      "intro": "Każdy wiersz to miejsce już na mapie, z rzeczywistą nazwą punktu, w którym się znalazło. Sprawdź, czy się zgadza, i popraw, co trzeba.",
+      "empty": "Żadne miejsce nie zostało jeszcze zlokalizowane.",
+      "filterPlaceholder": "Filtruj miejsca…",
+      "flaggedSummary_one": "{{count}} miejsce oznaczone do sprawdzenia.",
+      "flaggedSummary_few": "{{count}} miejsca oznaczone do sprawdzenia.",
+      "flaggedSummary_many": "{{count}} miejsc oznaczonych do sprawdzenia.",
+      "flaggedSummary_other": "{{count}} miejsca oznaczone do sprawdzenia.",
+      "resolving": "Sprawdzanie, gdzie to jest…",
+      "noName": "Zlokalizowano (brak nazwy dla tego punktu).",
+      "resolvesTo": "Na mapie: {{label}}.",
+      "viewOnMap": "Zobacz na mapie",
+      "mismatch": "Wpisana nazwa nie występuje w nazwie punktu. Może to być dawna nazwa albo błąd.",
+      "mixed": "Ten tekst jest zlokalizowany w różnych punktach zależnie od osoby. Zmiana je ujednolici.",
+      "change": "Zmień lokalizację",
+      "useName": "Użyj „{{label}}”",
+      "clear": "Usuń z mapy",
+      "clearConfirm_one": "Lokalizacja „{{text}}” ({{count}} rekord) zostanie usunięta i wróci do „Bez lokalizacji”. Kontynuować?",
+      "clearConfirm_few": "Lokalizacja „{{text}}” ({{count}} rekordy) zostanie usunięta i wróci do „Bez lokalizacji”. Kontynuować?",
+      "clearConfirm_many": "Lokalizacja „{{text}}” ({{count}} rekordów) zostanie usunięta i wróci do „Bez lokalizacji”. Kontynuować?",
+      "clearConfirm_other": "Lokalizacja „{{text}}” ({{count}} rekordu) zostanie usunięta i wróci do „Bez lokalizacji”. Kontynuować?",
+      "save": "Zapisz lokalizację"
+    }
   }
 }

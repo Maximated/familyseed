@@ -672,7 +672,7 @@
   },
   "locatePlaces": {
     "openLabel": "Ubicar lugares en el mapa",
-    "title": "Ubicar lugares sin situar",
+    "title": "Ubicar lugares",
     "intro": "Cada fila es un lugar escrito a mano que aún no está en el mapa. Revisa la propuesta y confírmala, o cambia la búsqueda para afinar.",
     "empty": "Todos los lugares del árbol están ubicados.",
     "uses_one": "{{count}} uso",
@@ -685,6 +685,29 @@
     "applyAllConfirm": "Se asignarán las {{count}} propuestas que aparecen seleccionadas. ¿Continuar?",
     "applied_one": "Ubicado en {{count}} registro.",
     "applied_other": "Ubicado en {{count}} registros.",
-    "done": "Lugares ubicados: {{count}}."
+    "done": "Lugares ubicados: {{count}}.",
+    "tabUnlocated": "Sin ubicar",
+    "tabReview": "Revisar ubicados",
+    "useFullName": "Al ubicar, cambiar también el texto por el nombre completo",
+    "emptyHint": "Para revisar o corregir los que ya están en el mapa, abre «Revisar ubicados».",
+    "review": {
+      "intro": "Cada fila es un lugar que ya está en el mapa, con el nombre real del punto donde ha caído. Comprueba que coincide y corrige lo que no.",
+      "empty": "Todavía no hay ningún lugar ubicado.",
+      "filterPlaceholder": "Filtrar lugares…",
+      "flaggedSummary_one": "{{count}} lugar marcado para revisar.",
+      "flaggedSummary_other": "{{count}} lugares marcados para revisar.",
+      "resolving": "Buscando dónde está…",
+      "noName": "Ubicado (sin nombre disponible para ese punto).",
+      "resolvesTo": "En el mapa: {{label}}.",
+      "viewOnMap": "Ver en el mapa",
+      "mismatch": "El nombre escrito no aparece en el del punto. Puede ser un nombre antiguo, o un error.",
+      "mixed": "Este texto está ubicado en puntos distintos según la persona. Al cambiarlo se unificarán.",
+      "change": "Cambiar ubicación",
+      "useName": "Usar «{{label}}»",
+      "clear": "Quitar del mapa",
+      "clearConfirm_one": "Se quitará la ubicación de «{{text}}» ({{count}} registro), que volverá a «Sin ubicar». ¿Continuar?",
+      "clearConfirm_other": "Se quitará la ubicación de «{{text}}» ({{count}} registros), que volverá a «Sin ubicar». ¿Continuar?",
+      "save": "Guardar ubicación"
+    }
   }
 }

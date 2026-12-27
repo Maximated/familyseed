@@ -672,7 +672,7 @@
   },
   "locatePlaces": {
     "openLabel": "Locate places on the map",
-    "title": "Locate unplaced places",
+    "title": "Locate places",
     "intro": "Each row is a hand-typed place that is not on the map yet. Review the proposal and confirm it, or change the search to refine it.",
     "empty": "Every place in the tree is located.",
     "uses_one": "{{count}} use",
@@ -685,6 +685,29 @@
     "applyAllConfirm": "The {{count}} proposals currently selected will be assigned. Continue?",
     "applied_one": "Located in {{count}} record.",
     "applied_other": "Located in {{count}} records.",
-    "done": "Places located: {{count}}."
+    "done": "Places located: {{count}}.",
+    "tabUnlocated": "Not located",
+    "tabReview": "Review located",
+    "useFullName": "When locating, also replace the text with the full name",
+    "emptyHint": "To review or fix the ones already on the map, open “Review located”.",
+    "review": {
+      "intro": "Each row is a place already on the map, with the actual name of the point it landed on. Check that it matches and fix what doesn't.",
+      "empty": "No place has been located yet.",
+      "filterPlaceholder": "Filter places…",
+      "flaggedSummary_one": "{{count}} place flagged for review.",
+      "flaggedSummary_other": "{{count}} places flagged for review.",
+      "resolving": "Looking up where it is…",
+      "noName": "Located (no name available for that point).",
+      "resolvesTo": "On the map: {{label}}.",
+      "viewOnMap": "View on map",
+      "mismatch": "The typed name doesn't appear in the point's name. It may be an old name, or a mistake.",
+      "mixed": "This text is located at different points depending on the person. Changing it will unify them.",
+      "change": "Change location",
+      "useName": "Use “{{label}}”",
+      "clear": "Remove from map",
+      "clearConfirm_one": "The location of “{{text}}” ({{count}} record) will be removed and it will go back to “Not located”. Continue?",
+      "clearConfirm_other": "The location of “{{text}}” ({{count}} records) will be removed and it will go back to “Not located”. Continue?",
+      "save": "Save location"
+    }
   }
 }

@@ -4701,6 +4701,47 @@ button.btn-outline:disabled {
   color: var(--color-forest-light);
 }
 
+.located-review-filter {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.located-review-where {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.located-review-where a {
+  color: var(--color-forest);
+  font-weight: 600;
+}
+
+.located-review-where a:hover {
+  color: var(--color-amber);
+}
+
+.located-review-flag {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-amber);
+}
+
+.located-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.modal-panel .located-review-actions button {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+}
+
 @media (max-width: 480px) {
   .locate-places-pick {
     flex-direction: column;

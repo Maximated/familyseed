@@ -1128,11 +1128,50 @@ export async function fetchUnlocatedPlaces(treeId: string): Promise<UnlocatedPla
 
 // Pins every birth/death/union field in the tree whose text is exactly
 // `text` and has no coordinates yet; returns how many fields that was.
-export async function locatePlace(treeId: string, text: string, lat: number, lng: number): Promise<{ updated: number }> {
+// `rename` also replaces that text with the given one (e.g. the geocoder's
+// full name for it).
+export async function locatePlace(
+  treeId: string,
+  text: string,
+  lat: number,
+  lng: number,
+  rename?: string,
+): Promise<{ updated: number }> {
   const res = await apiFetch(`/trees/${treeId}/places/locate`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, lat, lng }),
+    body: JSON.stringify({ text, lat, lng, ...(rename ? { rename } : {}) }),
   });
   return parseJsonOrThrow(res);
+}
+
+export type LocatedPlace = { text: string; uses: number; lat: number; lng: number; mixed: boolean };
+
+export async function fetchLocatedPlaces(treeId: string): Promise<LocatedPlace[]> {
+  const res = await apiFetch(`/trees/${treeId}/places/located`);
+  return parseJsonOrThrow(res);
+}
+
+// Corrects every field whose text is exactly `text`, located or not: new
+// coordinates (optionally a new text too), or `clear` to drop them.
+export async function relocatePlace(
+  treeId: string,
+  text: string,
+  change: { lat: number; lng: number; rename?: string } | { clear: true },
+): Promise<{ updated: number }> {
+  const res = await apiFetch(`/trees/${treeId}/places/relocate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, ...change }),
+  });
+  return parseJsonOrThrow(res);
+}
+
+// The place name at those coordinates, or null when the geocoder can't
+// say (or is unreachable).
+export async function reversePlace(treeId: string, lat: number, lng: number): Promise<string | null> {
+  const params = new URLSearchParams({ lat: String(lat), lng: String(lng), lang: i18n.language });
+  const res = await apiFetch(`/trees/${treeId}/places/reverse?${params}`);
+  const body: { label: string | null } = await parseJsonOrThrow(res);
+  return body.label;
 }

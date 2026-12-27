@@ -173,6 +173,46 @@ async function searchNominatim(query: string, lang: string | undefined): Promise
   return results;
 }
 
+// Reverse lookup for the "review located" list: the pass only ever stores
+// coordinates (the typed text stays as written), so without this the user
+// can't tell whether "Getafe" landed near Madrid or in the Philippines.
+// Same gate and policy as searchNominatim — one call per reviewed place.
+const reverseCache = new Map<string, { at: number; label: string | null }>();
+
+async function reverseNominatim(lat: number, lng: number, lang: string | undefined): Promise<string | null> {
+  // ~100 m buckets: every field pinned from the same suggestion shares one
+  // lookup, and nobody records a birth place more precisely than that.
+  const cacheKey = `${lang ?? ""}:${lat.toFixed(3)},${lng.toFixed(3)}`;
+  const cached = reverseCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.label;
+
+  await nominatimSlot();
+  const params = new URLSearchParams({
+    lat: lat.toFixed(5),
+    lon: lng.toFixed(5),
+    format: "jsonv2",
+    addressdetails: "1",
+    // City level — a street or a farm name would just be noise here.
+    zoom: "10",
+  });
+  const response = await fetch(`${NOMINATIM_URL}/reverse?${params}`, {
+    headers: {
+      "User-Agent": "FamilySeed (self-hosted family tree app)",
+      ...(lang ? { "Accept-Language": lang } : {}),
+    },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error(`Nominatim respondió ${response.status}`);
+
+  const body = (await response.json()) as Partial<NominatimResult> & { error?: string };
+  const label = body.error || !body.display_name ? null : nominatimLabel(body as NominatimResult);
+  if (reverseCache.size >= CACHE_MAX_ENTRIES) {
+    reverseCache.delete(reverseCache.keys().next().value!);
+  }
+  reverseCache.set(cacheKey, { at: Date.now(), label });
+  return label;
+}
+
 // Rough centre of the places this tree already located, used to bias the
 // geocoder towards the family's own region — so "madr" offers Madrid before
 // a same-prefix village in France once the tree has a few Spanish places.
@@ -237,18 +277,80 @@ export type UnlocatedPlace = {
   uses: number;
 };
 
+export type LocatedPlace = {
+  text: string;
+  uses: number;
+  lat: number;
+  lng: number;
+  // The same text pinned to more than one point (e.g. picked differently in
+  // two forms) — relocating from the review list unifies them.
+  mixed: boolean;
+};
+
+const coordinateProperties = {
+  lat: { type: "number", minimum: -90, maximum: 90 },
+  lng: { type: "number", minimum: -180, maximum: 180 },
+};
+
+// `rename` optionally replaces the typed text too ("Getafe" → "Getafe,
+// Comunidad de Madrid, España"). Off by default in the UI: the original
+// wording is often deliberate (historical names), so it's opt-in.
 const locateBodySchema = {
   type: "object",
   required: ["text", "lat", "lng"],
   properties: {
     text: { type: "string", minLength: 1 },
-    lat: { type: "number", minimum: -90, maximum: 90 },
-    lng: { type: "number", minimum: -180, maximum: 180 },
+    ...coordinateProperties,
+    rename: { type: "string", minLength: 1, maxLength: 255 },
   },
   additionalProperties: false,
 };
 
-type LocateBody = { text: string; lat: number; lng: number };
+const relocateBodySchema = {
+  type: "object",
+  required: ["text"],
+  properties: {
+    text: { type: "string", minLength: 1 },
+    ...coordinateProperties,
+    rename: { type: "string", minLength: 1, maxLength: 255 },
+    // Drop the coordinates instead, sending the text back to the
+    // "unlocated" list.
+    clear: { type: "boolean" },
+  },
+  additionalProperties: false,
+};
+
+type LocateBody = { text: string; lat: number; lng: number; rename?: string };
+type RelocateBody = { text: string; lat?: number; lng?: number; rename?: string; clear?: boolean };
+
+type PlaceFieldUpdate = {
+  // Restrict to fields with/without coordinates, or leave undefined for all.
+  located?: boolean;
+  data: { lat: number | null; lng: number | null; text?: string };
+};
+
+// Every birth/death/union field whose text is exactly `text`, updated in one
+// transaction — the shared core of locate, relocate and un-locate.
+async function updatePlaceFields(treeId: string, text: string, { located, data }: PlaceFieldUpdate): Promise<number> {
+  // Prisma filter on a field's latitude: only located, only unlocated, or
+  // no filter at all.
+  const lat = located === undefined ? undefined : located ? { not: null } : null;
+  const [births, deaths, unions] = await prisma.$transaction([
+    prisma.individual.updateMany({
+      where: { treeId, deletedAt: null, birthPlace: text, birthPlaceLat: lat },
+      data: { birthPlaceLat: data.lat, birthPlaceLng: data.lng, ...(data.text ? { birthPlace: data.text } : {}) },
+    }),
+    prisma.individual.updateMany({
+      where: { treeId, deletedAt: null, deathPlace: text, deathPlaceLat: lat },
+      data: { deathPlaceLat: data.lat, deathPlaceLng: data.lng, ...(data.text ? { deathPlace: data.text } : {}) },
+    }),
+    prisma.family.updateMany({
+      where: { treeId, unionPlace: text, unionPlaceLat: lat },
+      data: { unionPlaceLat: data.lat, unionPlaceLng: data.lng, ...(data.text ? { unionPlace: data.text } : {}) },
+    }),
+  ]);
+  return births.count + deaths.count + unions.count;
+}
 
 export default async function placeRoutes(fastify: FastifyInstance) {
   // Distinct place texts in this tree that have no coordinates yet, most
@@ -287,25 +389,11 @@ export default async function placeRoutes(fastify: FastifyInstance) {
   // while still landing on today's Lviv on the map.
   fastify.post("/locate", { schema: { body: locateBodySchema } }, async (request) => {
     const treeId = request.treeId!;
-    const { text, lat, lng } = request.body as LocateBody;
+    const { text, lat, lng, rename } = request.body as LocateBody;
     const trimmed = text.trim();
+    const newText = rename?.trim() || undefined;
 
-    const [births, deaths, unions] = await prisma.$transaction([
-      prisma.individual.updateMany({
-        where: { treeId, deletedAt: null, birthPlace: trimmed, birthPlaceLat: null },
-        data: { birthPlaceLat: lat, birthPlaceLng: lng },
-      }),
-      prisma.individual.updateMany({
-        where: { treeId, deletedAt: null, deathPlace: trimmed, deathPlaceLat: null },
-        data: { deathPlaceLat: lat, deathPlaceLng: lng },
-      }),
-      prisma.family.updateMany({
-        where: { treeId, unionPlace: trimmed, unionPlaceLat: null },
-        data: { unionPlaceLat: lat, unionPlaceLng: lng },
-      }),
-    ]);
-
-    const updated = births.count + deaths.count + unions.count;
+    const updated = await updatePlaceFields(treeId, trimmed, { located: false, data: { lat, lng, text: newText } });
     if (updated > 0) {
       await logChange({
         treeId,
@@ -313,10 +401,101 @@ export default async function placeRoutes(fastify: FastifyInstance) {
         action: "place.locate",
         entityType: "Tree",
         entityId: treeId,
-        summary: `${trimmed} → ${updated}`,
+        summary: `${trimmed}${newText && newText !== trimmed ? ` (→ ${newText})` : ""} → ${updated}`,
       });
     }
     return { updated };
+  });
+
+  // Distinct place texts that already have coordinates, for the review tab:
+  // the bulk pass makes it easy to accept a wrong proposal, and once a text
+  // is located it drops out of /unlocated, so this is the way back to it.
+  fastify.get("/located", async (request) => {
+    const treeId = request.treeId!;
+    const [individuals, families] = await Promise.all([
+      prisma.individual.findMany({
+        where: { treeId, deletedAt: null },
+        select: {
+          birthPlace: true,
+          birthPlaceLat: true,
+          birthPlaceLng: true,
+          deathPlace: true,
+          deathPlaceLat: true,
+          deathPlaceLng: true,
+        },
+      }),
+      prisma.family.findMany({
+        where: { treeId, unionPlaceLat: { not: null } },
+        select: { unionPlace: true, unionPlaceLat: true, unionPlaceLng: true },
+      }),
+    ]);
+
+    const byText = new Map<string, LocatedPlace>();
+    const add = (place: string | null, lat: number | null, lng: number | null) => {
+      const text = place?.trim();
+      if (!text || lat === null || lng === null) return;
+      const entry = byText.get(text);
+      if (!entry) {
+        byText.set(text, { text, uses: 1, lat, lng, mixed: false });
+        return;
+      }
+      entry.uses++;
+      // ~1 km apart counts as a different pin, not float noise.
+      if (Math.abs(entry.lat - lat) > 0.01 || Math.abs(entry.lng - lng) > 0.01) entry.mixed = true;
+    };
+    for (const ind of individuals) {
+      add(ind.birthPlace, ind.birthPlaceLat, ind.birthPlaceLng);
+      add(ind.deathPlace, ind.deathPlaceLat, ind.deathPlaceLng);
+    }
+    for (const fam of families) add(fam.unionPlace, fam.unionPlaceLat, fam.unionPlaceLng);
+
+    return [...byText.values()].sort((a, b) => a.text.localeCompare(b.text));
+  });
+
+  // Corrects an already-located text from the review tab: new coordinates,
+  // optionally the full name as the new text, or no coordinates at all.
+  // Applies to every field with that text, located or not, so a text pinned
+  // to two different points ends up on one.
+  fastify.post("/relocate", { schema: { body: relocateBodySchema } }, async (request, reply) => {
+    const treeId = request.treeId!;
+    const { text, lat, lng, rename, clear } = request.body as RelocateBody;
+    const trimmed = text.trim();
+    const newText = rename?.trim() || undefined;
+
+    if (!clear && (lat === undefined || lng === undefined)) {
+      return reply.code(400).send({ error: "Faltan las coordenadas" });
+    }
+    const coords = clear ? { lat: null, lng: null } : { lat: lat!, lng: lng! };
+    const updated = await updatePlaceFields(treeId, trimmed, { data: { ...coords, text: newText } });
+
+    if (updated > 0) {
+      await logChange({
+        treeId,
+        userId: request.userId ?? null,
+        action: clear ? "place.unlocate" : "place.relocate",
+        entityType: "Tree",
+        entityId: treeId,
+        summary: `${trimmed}${newText && newText !== trimmed ? ` (→ ${newText})` : ""} → ${updated}`,
+      });
+    }
+    return { updated };
+  });
+
+  fastify.get("/reverse", async (request, reply) => {
+    const { lat, lng, lang } = request.query as { lat?: string; lng?: string; lang?: string };
+    const latNum = Number(lat);
+    const lngNum = Number(lng);
+    if (!Number.isFinite(latNum) || !Number.isFinite(lngNum) || Math.abs(latNum) > 90 || Math.abs(lngNum) > 180) {
+      return reply.code(400).send({ error: "Coordenadas no válidas" });
+    }
+    try {
+      return { label: await reverseNominatim(latNum, lngNum, lang) };
+    } catch (error) {
+      // The review list still works without it — coordinates and the
+      // OpenStreetMap link are shown either way.
+      request.log.warn({ err: error }, "Nominatim reverse lookup failed");
+      return { label: null };
+    }
   });
 
   fastify.get("/search", async (request) => {
@@ -344,8 +523,17 @@ export default async function placeRoutes(fastify: FastifyInstance) {
       }
     }
 
+    // Also drops exact repeats within the geocoder's own results (Photon
+    // returns a town and its same-named district as two identical labels).
     const seen = new Set(local.map((s) => s.label));
-    return [...local, ...remote.filter((s) => !seen.has(s.label))];
+    return [
+      ...local,
+      ...remote.filter((s) => {
+        if (seen.has(s.label)) return false;
+        seen.add(s.label);
+        return true;
+      }),
+    ];
   });
 
   // Every located birth/death/union in the tree, flattened into map pins,
