@@ -151,7 +151,33 @@ export function csvTemplate(): string {
     union_place_lng: "",
     union_notes: "",
   };
-  return stringifyCsvSync([example1, example2, example3], { header: true, columns: CSV_HEADERS as unknown as string[] });
+  // A titled person (Individual.hasTitles): several titles in one cell,
+  // " ; " between titles and " | " between fields — see serializeTitlesCsv.
+  const example4 = {
+    id: "4",
+    given_names: "Felipe",
+    surname1: "de Habsburgo",
+    surname2: "",
+    surname1_birth_name: "",
+    alias: "el Hermoso",
+    titles: "Rey | I | Castilla | 1506 | 1506 | consorte, principal ; Duque | IV | Borgoña | 1482 | 1506 |",
+    sex: "M",
+    birth_date: "1478-07-22",
+    birth_place: "Brujas",
+    death_date: "1506-09-25",
+    death_place: "Burgos",
+    notes: "",
+    biography: "",
+    father_id: "",
+    mother_id: "",
+    spouse_id: "",
+    union_type: "",
+    union_status: "",
+    union_date: "",
+    union_place: "",
+    union_notes: "",
+  };
+  return stringifyCsvSync([example1, example2, example3, example4], { header: true, columns: CSV_HEADERS as unknown as string[] });
 }
 
 // ---------------------------------------------------------------------

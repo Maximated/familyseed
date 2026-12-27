@@ -16,6 +16,7 @@ const CSV_COLUMNS = [
   "surname2",
   "surname1_birth_name",
   "alias",
+  "titles",
   "sex",
   "birth_date",
   "birth_place",
@@ -45,6 +46,7 @@ const COLUMN_WIDTH: Record<Column, number> = {
   surname2: 130,
   surname1_birth_name: 140,
   alias: 90,
+  titles: 220,
   sex: 90,
   birth_date: 130,
   birth_place: 130,
@@ -292,8 +294,20 @@ export default function CsvGridImport({ treeId, onImported, onBack }: Props) {
                         type="text"
                         value={cell}
                         style={{ width }}
-                        placeholder={DATE_COLUMNS.has(col) ? t("csvGrid.datePlaceholder") : undefined}
-                        title={DATE_COLUMNS.has(col) ? t("csvGrid.dateHint") : undefined}
+                        placeholder={
+                          DATE_COLUMNS.has(col)
+                            ? t("csvGrid.datePlaceholder")
+                            : col === "titles"
+                              ? t("csvGrid.titlesPlaceholder")
+                              : undefined
+                        }
+                        title={
+                          DATE_COLUMNS.has(col)
+                            ? t("csvGrid.dateHint")
+                            : col === "titles"
+                              ? t("csvGrid.titlesHint")
+                              : undefined
+                        }
                         onChange={(e) => updateCell(rowIndex, colIndex, e.target.value)}
                         onPaste={(e) => handlePaste(rowIndex, colIndex, e)}
                       />
