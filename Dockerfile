@@ -11,6 +11,9 @@ WORKDIR /app/frontend
 # can't derive it itself the way it does for a local `npm run build`.
 ARG COMMIT_SHA=dev
 ENV COMMIT_SHA=$COMMIT_SHA
+# Same reason: the version CI just tagged (no tags to read without .git).
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./

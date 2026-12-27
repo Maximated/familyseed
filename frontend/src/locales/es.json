@@ -585,7 +585,7 @@
     "createTreeSubmit": "Crear",
     "importingTree": "Importando…",
     "createTreeCancel": "Cancelar",
-    "version": "Versión {{commit}}",
+    "version": "Versión {{version}} ({{commit}})",
     "updateAvailable": "Hay una actualización disponible"
   },
   "settings": {

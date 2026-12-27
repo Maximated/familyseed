@@ -6,8 +6,15 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: read
+  # write: the version step pushes the new vX.Y.Z tag back to the repo.
+  contents: write
   packages: write
+
+# Two pushes in quick succession would both read the same last tag and
+# compute the same next version; queuing them keeps the numbers unique.
+concurrency:
+  group: docker-publish
+  cancel-in-progress: false
 
 jobs:
   build-and-push:
@@ -15,6 +22,41 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history and tags, so the version step can find the last
+          # vX.Y.Z and read every commit message since it.
+          fetch-depth: 0
+
+      # Every push to main is a release: patch bump by default, or minor/
+      # major when any commit since the last tag says #minor / #major in
+      # its message. Before the first tag exists, counts from 1.1.0, so
+      # the first release is 1.1.1. A tag pushed with GITHUB_TOKEN doesn't
+      # trigger workflows, so this can't loop.
+      - name: Compute next version and tag it
+        id: version
+        run: |
+          last=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || true)
+          if [ -n "$last" ]; then
+            range="$last..HEAD"
+            base=${last#v}
+          else
+            range="HEAD"
+            base=1.1.0
+          fi
+          IFS=. read -r major minor patch <<< "$base"
+          messages=$(git log "$range" --format=%B)
+          if grep -q '#major' <<< "$messages"; then
+            major=$((major + 1)); minor=0; patch=0
+          elif grep -q '#minor' <<< "$messages"; then
+            minor=$((minor + 1)); patch=0
+          else
+            patch=$((patch + 1))
+          fi
+          version="$major.$minor.$patch"
+          git tag "v$version" "$GITHUB_SHA"
+          git push origin "v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "minor=$major.$minor" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -33,6 +75,8 @@ jobs:
           images: ghcr.io/${{ github.repository_owner }}/familyseed
           tags: |
             type=raw,value=latest
+            type=raw,value=${{ steps.version.outputs.version }}
+            type=raw,value=${{ steps.version.outputs.minor }}
             type=sha,format=short
 
       - name: Build and push
@@ -45,5 +89,6 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             COMMIT_SHA=${{ github.sha }}
+            APP_VERSION=${{ steps.version.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

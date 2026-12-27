@@ -1,4 +1,5 @@
 export const APP_COMMIT = __APP_COMMIT__;
+export const APP_VERSION = __APP_VERSION__;
 
 const REPO = "Maximated/familyseed";
 const CHECK_CACHE_KEY = "familyseed_update_check";

@@ -10,7 +10,7 @@ import ShareTreeModal from "./ShareTreeModal";
 import DeleteTreeModal from "./DeleteTreeModal";
 import TreeStatsView from "./TreeStatsView";
 import { ArrowUpDownIcon, BarChartIcon, FileTextIcon, PencilIcon, ShareIcon, Trash2Icon, UserIcon } from "./Icons";
-import { APP_COMMIT, checkForUpdate } from "./version";
+import { APP_COMMIT, APP_VERSION, checkForUpdate } from "./version";
 
 function TreeRow({
   tree,
@@ -411,7 +411,7 @@ export default function HomeScreen() {
         </a>
       </p>
       <p className="home-footer-version">
-        {t("home.version", { commit: APP_COMMIT })}
+        {t("home.version", { version: APP_VERSION, commit: APP_COMMIT })}
         {updateAvailable && <span className="home-update-badge">{t("home.updateAvailable")}</span>}
       </p>
 

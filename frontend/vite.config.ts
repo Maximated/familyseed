@@ -16,10 +16,25 @@ function resolveCommitSha(): string {
   }
 }
 
+// The release number CI assigned (see docker-publish.yml's version step).
+// Locally, the last vX.Y.Z tag stands in for it.
+function resolveVersion(): string {
+  if (process.env.APP_VERSION) return process.env.APP_VERSION
+  try {
+    return execSync("git describe --tags --abbrev=0 --match 'v[0-9]*'", { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim()
+      .replace(/^v/, '')
+  } catch {
+    return 'dev'
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   define: {
     __APP_COMMIT__: JSON.stringify(resolveCommitSha()),
+    __APP_VERSION__: JSON.stringify(resolveVersion()),
   },
   plugins: [
     react(),
