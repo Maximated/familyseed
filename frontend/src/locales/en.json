@@ -359,10 +359,14 @@
     "confirmDelete": "Delete lineage \"{{name}}\"?",
     "manageLink": "Manage lineages…",
     "deriveLink": "Extract lineages from surnames",
-    "deriveHint": "Also automatically merges lineages that only differ by gender endings of the surname (e.g., Jasiurkowski/Jasiurkowska).",
+    "deriveHint": "Also automatically merges lineages that are the same name written differently: gender endings (Jasiurkowski/Jasiurkowska), case, dashes or how accents are encoded. Lineages given a distinguishing name, like “García (Toledo)”, are left alone.",
     "deriving": "Extracting…",
     "deriveDone": "Done — {{count}} lineages in total.",
-    "deriveDoneWithMerge": "Done — {{count}} lineages in total ({{merged}} merged due to gender variants)."
+    "deriveDoneWithMerge": "Done — {{count}} lineages in total ({{merged}} merged due to gender variants).",
+    "nameTaken_one": "The lineage “{{name}}” already exists ({{count}} person). Are they the same?",
+    "nameTaken_other": "The lineage “{{name}}” already exists ({{count}} people). Are they the same?",
+    "mergeInto": "Merge them as “{{name}}”",
+    "keepApartHint": "If they're different families with the same surname, tell them apart by name, e.g. “García (Toledo)”."
   },
   "share": {
     "title": "Share tree",
@@ -710,5 +714,43 @@
       "save": "Save location",
       "saveWithName": "Save and use that name"
     }
+  },
+  "lineageReview": {
+    "openLabel": "Review lineages",
+    "title": "Review lineages",
+    "tabDuplicates": "Possible duplicates ({{count}})",
+    "tabSplits": "Several families ({{count}})",
+    "duplicatesIntro": "Lineages that look like the same one spelled two ways. Before merging, check whether they're related: the same surname isn't always the same family.",
+    "noDuplicates": "No duplicate lineages to review.",
+    "reason": {
+      "same": "Same name, written differently (case, dashes or how accents are encoded).",
+      "accents": "They only differ in accents.",
+      "spelling": "They differ by one letter."
+    },
+    "related": "There is direct kinship between them (parents, children or siblings): almost certainly the same family.",
+    "unrelated": "No recorded kinship between them: they may be different families with the same surname.",
+    "keepName": "Name to keep:",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "andMore_one": "and {{count}} more",
+    "andMore_other": "and {{count}} more",
+    "merge": "Merge as “{{name}}”",
+    "mergeUnrelatedConfirm": "There is no recorded kinship between these lineages. Are you sure they're the same family? They'll be merged as “{{name}}”.",
+    "notSameFamily": "Different families",
+    "undoDismiss": "Review again",
+    "notSameFamilyHint": "So they don't get mixed when adding new people, give them different names in “Manage branches”, e.g. “García (Toledo)”.",
+    "splitsIntro": "Lineages whose members form groups with no recorded kinship between them. Sometimes a link is just missing from the tree (an unrecorded grandparent, say); sometimes they're different families with the same surname. Only split the latter.",
+    "noSplits": "No lineage seems to gather different families.",
+    "groupsSummary_one": "{{count}} group unrelated to the rest.",
+    "groupsSummary_other": "{{count}} groups with no recorded kinship between them.",
+    "loose_one": "Also, {{count}} person with no relatives inside the lineage.",
+    "loose_other": "Also, {{count}} people with no relatives inside the lineage.",
+    "split": "Split into a new lineage",
+    "splitNamePlaceholder": "New lineage name, e.g. “García (Toledo)”",
+    "splitConfirm": "Split",
+    "sameFamily": "It's the same family",
+    "showDismissed_one": "Show {{count}} dismissed",
+    "showDismissed_other": "Show {{count}} dismissed",
+    "hideDismissed": "Hide dismissed"
   }
 }

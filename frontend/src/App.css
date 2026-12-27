@@ -4742,6 +4742,74 @@ button.btn-outline:disabled {
   font-size: 0.8rem;
 }
 
+.modal-panel.lineage-review-panel {
+  width: 680px;
+}
+
+.lineage-review-reason {
+  margin: 0;
+  font-weight: 600;
+}
+
+.lineage-review-related {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-forest-light);
+}
+
+.lineage-review-choices {
+  border: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.lineage-review-choice {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.lineage-review-choice input {
+  margin-top: 0.25rem;
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.lineage-review-people {
+  margin: 0.1rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.lineage-review-groups {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.lineage-review-group-size {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.lineage-conflict {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.lineage-conflict .field-hint {
+  margin: 0;
+}
+
 @media (max-width: 480px) {
   .locate-places-pick {
     flex-direction: column;

@@ -9,6 +9,7 @@ import {
   UNION_STATUS_VALUES,
   UNION_TYPE_VALUES,
 } from "../enums.js";
+import { lineageMatchKey, splitLineageName } from "../lineage-names.js";
 import { logChange } from "../tree-context.js";
 import { deleteUploadByUrl, saveUpload } from "../uploads.js";
 import { buildTreeData, walkGraph, wouldCreateAncestryCycle } from "../tree-data.js";
@@ -221,31 +222,33 @@ type CreateIndividualBody = {
 
 type UpdateIndividualBody = Partial<CreateIndividualBody["individual"]>;
 
-// Polish (and generally West Slavic) surnames inflect for grammatical
-// gender at the very end — Jasiurkowski/Jasiurkowska is still one family,
-// not two — so an exact-string match alone would split every such family
-// into a separate lineage per gender. Checked longest-suffix-first only to
-// keep the three patterns from ever both matching the same word (each
-// consonant cluster is mutually exclusive anyway — "-dzka" doesn't also
-// end in "-cka" or "-ska" — but ordering by length is the cheap way to stay
-// correct if a pattern is ever added that isn't).
-const GENDERED_SURNAME_SUFFIXES: Array<[masculine: string, feminine: string]> = [
-  ["dzki", "dzka"],
-  ["cki", "cka"],
-  ["ski", "ska"],
-];
+// Name comparison lives in lineage-names.ts; re-exported here because
+// csv/gedcom/lineages already import it from this module.
+export { lineageMatchKey };
 
-// The key two differently-gendered spellings of the same surname collapse
-// to for lineage *matching* — never used as anything actually displayed
-// (a person's own surname field, and an existing lineage's name, are both
-// left exactly as spelled). Exported for lineages.ts's own /derive route,
-// which uses the same key to merge lineages that already split apart
-// before this fix existed.
-export function lineageMatchKey(name: string): string {
-  for (const [masculine, feminine] of GENDERED_SURNAME_SUFFIXES) {
-    if (name.endsWith(feminine)) return name.slice(0, -feminine.length) + masculine;
+// Parents, children and siblings — the people whose lineage a person
+// would inherit or pass on. Only consulted when a surname matches more
+// than one lineage.
+async function closeKinIds(db: Prisma.TransactionClient, individualId: string): Promise<Set<string>> {
+  const [asChild, asPartner] = await Promise.all([
+    db.familyChild.findMany({
+      where: { individualId },
+      select: { family: { select: { partner1Id: true, partner2Id: true, children: { select: { individualId: true } } } } },
+    }),
+    db.family.findMany({
+      where: { OR: [{ partner1Id: individualId }, { partner2Id: individualId }] },
+      select: { children: { select: { individualId: true } } },
+    }),
+  ]);
+  const ids = new Set<string>();
+  for (const { family } of asChild) {
+    if (family.partner1Id) ids.add(family.partner1Id);
+    if (family.partner2Id) ids.add(family.partner2Id);
+    for (const sibling of family.children) ids.add(sibling.individualId);
   }
-  return name;
+  for (const family of asPartner) for (const child of family.children) ids.add(child.individualId);
+  ids.delete(individualId);
+  return ids;
 }
 
 // A person can belong to several branches at once (their father's surname,
@@ -269,10 +272,33 @@ export async function deriveLineagesFromSurnames(
   if (names.length === 0) return;
 
   const existingLineages = await db.lineage.findMany({ where: { treeId } });
+  let kin: Set<string> | null = null;
 
   for (const name of names) {
     const key = lineageMatchKey(name);
-    let lineage = existingLineages.find((l) => lineageMatchKey(l.name) === key);
+    const candidates = existingLineages.filter((l) => lineageMatchKey(l.name) === key);
+    let lineage = candidates[0];
+    if (candidates.length > 1) {
+      // Same surname, several lineages — "García" and "García (Toledo)",
+      // two unrelated families the user split apart. Join the one this
+      // person's own family is already in; only with no kin in any of them
+      // fall back to the unqualified one, then the oldest.
+      kin ??= await closeKinIds(db, individualId);
+      const kinMemberships = kin.size
+        ? await db.individualLineage.groupBy({
+            by: ["lineageId"],
+            where: { lineageId: { in: candidates.map((c) => c.id) }, individualId: { in: [...kin] } },
+            _count: { _all: true },
+          })
+        : [];
+      const kinCount = new Map(kinMemberships.map((m) => [m.lineageId, m._count._all]));
+      lineage = [...candidates].sort(
+        (a, b) =>
+          (kinCount.get(b.id) ?? 0) - (kinCount.get(a.id) ?? 0) ||
+          Number(splitLineageName(a.name).qualifier !== "") - Number(splitLineageName(b.name).qualifier !== "") ||
+          a.createdAt.getTime() - b.createdAt.getTime(),
+      )[0];
+    }
     if (!lineage) {
       lineage = await db.lineage.create({ data: { treeId, name } });
       // So a second name in this same call (surname1 and its birth-name
@@ -708,8 +734,6 @@ export default async function individualRoutes(fastify: FastifyInstance) {
           },
         });
 
-        await deriveLineagesFromSurnames(tx, treeId, created.id, [individual.surname1, individual.surname1BirthName]);
-
         let family = null;
 
         if (relationship) {
@@ -870,6 +894,11 @@ export default async function individualRoutes(fastify: FastifyInstance) {
               throw new HttpError(400, `relationship.kind desconocido: ${(relationship as { kind: string }).kind}`);
           }
         }
+
+        // After the relationship, not before: with the new person already
+        // linked to their parents/children, a surname shared by two
+        // unrelated lineages resolves to their own family's.
+        await deriveLineagesFromSurnames(tx, treeId, created.id, [individual.surname1, individual.surname1BirthName]);
 
         return { individual: created, family };
       });

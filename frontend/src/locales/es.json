@@ -359,10 +359,14 @@
     "confirmDelete": "¿Eliminar la rama \"{{name}}\"?",
     "manageLink": "Gestionar ramas…",
     "deriveLink": "Extraer ramas de los apellidos",
-    "deriveHint": "También fusiona automáticamente ramas que solo difieren en la terminación de género del apellido (ej. Jasiurkowski/Jasiurkowska).",
+    "deriveHint": "También fusiona automáticamente ramas que son el mismo nombre escrito de otra forma: terminación de género (Jasiurkowski/Jasiurkowska), mayúsculas, guiones o codificación de las tildes. Las que llevan un nombre distinguido, como «García (Toledo)», se respetan.",
     "deriving": "Extrayendo…",
     "deriveDone": "Hecho — {{count}} ramas en total.",
-    "deriveDoneWithMerge": "Hecho — {{count}} ramas en total ({{merged}} fusionadas por variantes de género)."
+    "deriveDoneWithMerge": "Hecho — {{count}} ramas en total ({{merged}} fusionadas por variantes de género).",
+    "nameTaken_one": "Ya existe el linaje «{{name}}» ({{count}} persona). ¿Son el mismo?",
+    "nameTaken_other": "Ya existe el linaje «{{name}}» ({{count}} personas). ¿Son el mismo?",
+    "mergeInto": "Fusionarlos como «{{name}}»",
+    "keepApartHint": "Si son familias distintas con el mismo apellido, distingue el nombre, por ejemplo «García (Toledo)»."
   },
   "share": {
     "title": "Compartir árbol",
@@ -710,5 +714,43 @@
       "save": "Guardar ubicación",
       "saveWithName": "Guardar y usar ese nombre"
     }
+  },
+  "lineageReview": {
+    "openLabel": "Revisar linajes",
+    "title": "Revisar linajes",
+    "tabDuplicates": "Posibles duplicados ({{count}})",
+    "tabSplits": "Varias familias ({{count}})",
+    "duplicatesIntro": "Linajes que parecen el mismo escrito de dos formas. Antes de fusionar, mira si hay parentesco entre ellos: el mismo apellido no siempre es la misma familia.",
+    "noDuplicates": "No hay linajes duplicados que revisar.",
+    "reason": {
+      "same": "Mismo nombre, escrito de otra forma (mayúsculas, guiones o codificación de las tildes).",
+      "accents": "Sólo se diferencian en las tildes.",
+      "spelling": "Se diferencian en una letra."
+    },
+    "related": "Hay parentesco directo entre ellos (padres, hijos o hermanos): casi seguro que son la misma familia.",
+    "unrelated": "No hay parentesco registrado entre ellos: pueden ser familias distintas con el mismo apellido.",
+    "keepName": "Nombre que se conserva:",
+    "people_one": "{{count}} persona",
+    "people_other": "{{count}} personas",
+    "andMore_one": "y {{count}} más",
+    "andMore_other": "y {{count}} más",
+    "merge": "Fusionar como «{{name}}»",
+    "mergeUnrelatedConfirm": "No hay parentesco registrado entre estos linajes. ¿Seguro que son la misma familia? Se fusionarán como «{{name}}».",
+    "notSameFamily": "Son familias distintas",
+    "undoDismiss": "Volver a revisar",
+    "notSameFamilyHint": "Para que no se mezclen al añadir personas nuevas, dales nombres distintos en «Gestionar ramas», por ejemplo «García (Toledo)».",
+    "splitsIntro": "Linajes cuyos miembros forman grupos sin parentesco registrado entre sí. A veces sólo falta un vínculo en el árbol (un abuelo sin registrar, por ejemplo); otras son familias distintas con el mismo apellido. Separa sólo estas últimas.",
+    "noSplits": "Ningún linaje parece reunir familias distintas.",
+    "groupsSummary_one": "{{count}} grupo sin parentesco con el resto.",
+    "groupsSummary_other": "{{count}} grupos sin parentesco registrado entre sí.",
+    "loose_one": "Además, {{count}} persona sin parientes dentro del linaje.",
+    "loose_other": "Además, {{count}} personas sin parientes dentro del linaje.",
+    "split": "Separar en un linaje nuevo",
+    "splitNamePlaceholder": "Nombre del linaje nuevo, p. ej. «García (Toledo)»",
+    "splitConfirm": "Separar",
+    "sameFamily": "Es la misma familia",
+    "showDismissed_one": "Mostrar {{count}} descartada",
+    "showDismissed_other": "Mostrar {{count}} descartadas",
+    "hideDismissed": "Ocultar descartadas"
   }
 }

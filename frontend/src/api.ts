@@ -35,6 +35,8 @@ export type Lineage = {
   id: string;
   name: string;
   color: string | null;
+  // Only from fetchLineages — other endpoints embed lineages without it.
+  memberCount?: number;
 };
 
 // One held title of a titled person (Individual.hasTitles) — see
@@ -600,11 +602,68 @@ export async function deriveLineages(treeId: string): Promise<{ lineages: Lineag
   return parseJsonOrThrow(res);
 }
 
+// Thrown by updateLineage when the new name is another lineage's (same
+// spelling once case/accents-encoding/dashes are ignored) — the caller
+// offers merging the two instead.
+export class LineageNameTakenError extends Error {
+  conflict: { id: string; name: string; memberCount: number };
+  constructor(message: string, conflict: { id: string; name: string; memberCount: number }) {
+    super(message);
+    this.conflict = conflict;
+  }
+}
+
 export async function updateLineage(treeId: string, id: string, name: string): Promise<Lineage> {
   const res = await apiFetch(`/trees/${treeId}/lineages/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name }),
+  });
+  if (res.status === 409) {
+    const body = await res.json().catch(() => null);
+    if (body?.conflict) throw new LineageNameTakenError(body.error, body.conflict);
+  }
+  return parseJsonOrThrow(res);
+}
+
+export type LineageReviewPerson = { id: string; label: string };
+
+export type LineageDuplicateSuggestion = {
+  reason: "same" | "accents" | "spelling";
+  related: boolean;
+  lineages: Array<{ id: string; name: string; memberCount: number; sample: LineageReviewPerson[] }>;
+};
+
+export type LineageSplitSuggestion = {
+  lineage: { id: string; name: string; memberCount: number };
+  groups: Array<{ size: number; memberIds: string[]; sample: LineageReviewPerson[] }>;
+  loose: number;
+};
+
+export async function fetchLineageReview(
+  treeId: string,
+): Promise<{ duplicates: LineageDuplicateSuggestion[]; splits: LineageSplitSuggestion[] }> {
+  const res = await apiFetch(`/trees/${treeId}/lineages/review`);
+  return parseJsonOrThrow(res);
+}
+
+// Folds sourceIds into targetId (memberships move over, sources are
+// deleted), optionally renaming the survivor.
+export async function mergeLineages(treeId: string, targetId: string, sourceIds: string[], name?: string): Promise<Lineage> {
+  const res = await apiFetch(`/trees/${treeId}/lineages/merge`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ targetId, sourceIds, ...(name ? { name } : {}) }),
+  });
+  return parseJsonOrThrow(res);
+}
+
+// Moves those members out of the lineage into a new one with this name.
+export async function splitLineage(treeId: string, id: string, individualIds: string[], name: string): Promise<Lineage> {
+  const res = await apiFetch(`/trees/${treeId}/lineages/${id}/split`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ individualIds, name }),
   });
   return parseJsonOrThrow(res);
 }

@@ -234,8 +234,10 @@ export default function EditPersonForm({
     try {
       const lineage = await createLineage(treeId, newLineageName.trim());
       await addIndividualLineage(treeId, personId, lineage.id);
-      setLineages((prev) => [...prev, lineage]);
-      setLineageIds((prev) => [...prev, lineage.id]);
+      // Creating a name that already exists (another case, another "á")
+      // returns that lineage rather than a second one — don't list it twice.
+      setLineages((prev) => (prev.some((l) => l.id === lineage.id) ? prev : [...prev, lineage]));
+      setLineageIds((prev) => (prev.includes(lineage.id) ? prev : [...prev, lineage.id]));
       setNewLineageName("");
       setAddingLineage(false);
       onRelationsChanged();

@@ -18,6 +18,7 @@ import IntegrityIssuesView from "./IntegrityIssuesView";
 import TrashView from "./TrashView";
 import RelationshipWizard from "./RelationshipWizard";
 import LocatePlacesView from "./LocatePlacesView";
+import LineageReviewView from "./LineageReviewView";
 import { StatRow } from "./PersonStatsSection";
 import { AlertTriangleIcon, DuplicatesIcon, MapPinIcon, Trash2Icon, UnresolvedIcon } from "./Icons";
 
@@ -62,6 +63,7 @@ export default function TreeStatsView({ treeId, treeName, onClose }: Props) {
   const [noUnrelatedMessage, setNoUnrelatedMessage] = useState(false);
   const [showTrash, setShowTrash] = useState(false);
   const [showLocatePlaces, setShowLocatePlaces] = useState(false);
+  const [showLineageReview, setShowLineageReview] = useState(false);
 
   function refresh() {
     setRefreshToken((v) => v + 1);
@@ -305,6 +307,10 @@ export default function TreeStatsView({ treeId, treeName, onClose }: Props) {
                     <MapPinIcon size={18} />
                     {t("locatePlaces.openLabel")}
                   </button>
+                  <button type="button" className="btn-outline tree-stats-action" onClick={() => setShowLineageReview(true)}>
+                    <DuplicatesIcon size={18} />
+                    {t("lineageReview.openLabel")}
+                  </button>
                   <button type="button" className="btn-outline tree-stats-action" onClick={() => setShowTrash(true)}>
                     <Trash2Icon size={18} />
                     {t("app.trash")}
@@ -361,7 +367,9 @@ export default function TreeStatsView({ treeId, treeName, onClose }: Props) {
         <LineagesManageView
           treeId={treeId}
           lineages={lineages}
-          onChanged={() => fetchLineages(treeId).then(setLineages).catch(() => {})}
+          // Not just the lineage list: a merge or split changes the
+          // lineage count and the largest lineage shown above too.
+          onChanged={refresh}
           onClose={() => setShowLineagesManage(false)}
         />
       )}
@@ -382,6 +390,13 @@ export default function TreeStatsView({ treeId, treeName, onClose }: Props) {
       )}
       {showTrash && (
         <TrashView treeId={treeId} onRestored={refresh} onClose={() => setShowTrash(false)} />
+      )}
+      {showLineageReview && (
+        <LineageReviewView
+          treeId={treeId}
+          onChanged={refresh}
+          onClose={() => setShowLineageReview(false)}
+        />
       )}
       {showLocatePlaces && (
         <LocatePlacesView
