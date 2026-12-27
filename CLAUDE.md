@@ -11,8 +11,8 @@ Work happens from more than one machine. **Run `git fetch` and compare with `ori
 - **backend/**: Fastify + Prisma (MySQL/MariaDB) in TypeScript. `npm run dev` (tsx watch), `npm run build` (tsc), `npm run prisma:migrate`.
 - **frontend/**: React 19 + Vite, with i18next for es/en/pl. The visual tree uses `family-chart`, the map uses `leaflet`. `npm run build` runs `tsc -b` and then vite, and `npm run lint` runs oxlint.
 - **Deploy**: Docker image `ghcr.io/maximated/familyseed`, published from `.github/workflows/docker-publish.yml`. `docker-compose.yml` runs app + MariaDB. Production sits behind BunkerWeb (reverse proxy with an antibot challenge).
-- **Versions**: every push to `main` is a release. The workflow takes the last `vX.Y.Z` tag, bumps it, pushes the new tag and publishes the image as `latest`, `X.Y.Z`, `X.Y` and the short sha. The home screen shows "Version X.Y.Z (sha)". The bump is patch by default. If any commit since the last tag has `#minor` or `#major` in its message, that wins.
-  - **Before every commit, Claude proposes the bump level and why**, and adds the marker to the message once the user agrees:
+- **Versions**: every push to `main` is a release. The workflow takes the last `vX.Y.Z` tag, bumps it, pushes the new tag and publishes the image as `latest`, `X.Y.Z`, `X.Y` and the short sha. The home screen shows "Version X.Y.Z (sha)". The bump is patch by default. If any commit since the last tag has `#minor` or `#major` on a line of its own in its message, that wins. Only a whole line counts, so mentioning a marker in prose doesn't bump anything.
+  - **Before every commit, Claude proposes the bump level and why**, and adds the marker as the last line before the trailers once the user agrees:
     - **patch** (no marker): fixes, small tweaks, copy, internal refactors.
     - **#minor**: a new feature or a visible new capability (a new view, import format, tool in tree management).
     - **#major**: anything a self-hosted deploy must act on, such as a migration that can't roll back, a removed feature, or a changed env var or backup format.

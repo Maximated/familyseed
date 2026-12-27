@@ -28,8 +28,10 @@ jobs:
           fetch-depth: 0
 
       # Every push to main is a release: patch bump by default, or minor/
-      # major when any commit since the last tag says #minor / #major in
-      # its message. Before the first tag exists, counts from 1.1.0, so
+      # major when any commit since the last tag has #minor / #major on a
+      # line of its own. Only a whole line counts, so a message that merely
+      # mentions the markers (the one that introduced this step did, and
+      # got tagged 2.0.0) doesn't bump anything. Before the first tag exists, counts from 1.1.0, so
       # the first release is 1.1.1. A tag pushed with GITHUB_TOKEN doesn't
       # trigger workflows, so this can't loop.
       - name: Compute next version and tag it
@@ -45,9 +47,9 @@ jobs:
           fi
           IFS=. read -r major minor patch <<< "$base"
           messages=$(git log "$range" --format=%B)
-          if grep -q '#major' <<< "$messages"; then
+          if grep -qE '^[[:space:]]*#major[[:space:]]*$' <<< "$messages"; then
             major=$((major + 1)); minor=0; patch=0
-          elif grep -q '#minor' <<< "$messages"; then
+          elif grep -qE '^[[:space:]]*#minor[[:space:]]*$' <<< "$messages"; then
             minor=$((minor + 1)); patch=0
           else
             patch=$((patch + 1))
