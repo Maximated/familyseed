@@ -2,15 +2,32 @@
 // keeps exactly the name it was given, these keys only decide which names
 // stand for the same family.
 
-// Polish (and similar) surnames change their ending with gender —
-// Jasiurkowski/Jasiurkowska is still one family, not two — so an exact match
-// alone would split every such family into a lineage per gender. Checked
-// longest-suffix-first so two patterns can never both match the same word.
-const GENDERED_SURNAME_SUFFIXES: Array<[masculine: string, feminine: string]> = [
-  ["dzki", "dzka"],
-  ["cki", "cka"],
-  ["ski", "ska"],
+// Slavic surnames change their ending with gender — Jasiurkowski/
+// Jasiurkowska, Kałużny/Kałużna, Novák/Nováková, Ivanov/Ivanova are each
+// still one family — so an exact match alone would split every such family
+// into a lineage per gender. Each rule turns the feminine form into the
+// masculine one; the first that matches wins, so the specific endings sit
+// before the generic adjective ending. Only lineage *keys* change, never a
+// displayed name, so a key like "moliny" for "Molina" is harmless: two
+// lineages are folded together only when both forms actually exist.
+const GENDERED_SURNAME_RULES: Array<[feminine: RegExp, masculine: string]> = [
+  // Polish -ski/-cki/-dzki (the -ska rule covers -cka/-dzka too).
+  [/(?<=[sc]k|dzk)a$/u, "i"],
+  // Czech/Slovak: Novák → Nováková.
+  [/ová$/u, ""],
+  // Russian/Bulgarian: Ivanov → Ivanova, Andreev → Andreeva.
+  [/(?<=[oe]v)a$/u, ""],
+  // Czech/Slovak adjectives: Černý → Černá.
+  [/á$/u, "ý"],
+  // Polish adjectives after k/g: Długi → Długa, Wielki → Wielka.
+  [/(?<=[kg])a$/u, "i"],
+  // Polish adjectives: Kałużny → Kałużna, Biały → Biała.
+  [/(?<=[^aeiouyąęóáéíú])a$/u, "y"],
 ];
+
+// Shortest stem a rule may leave behind, so short words ("Ana", "Pía") are
+// never rewritten.
+const MIN_STEM = 3;
 
 // Every dash-like character a keyboard, a word processor or a GEDCOM export
 // may have put in a compound surname ("Gil‐Sánchez" with a U+2010 looks
@@ -42,11 +59,18 @@ export function splitLineageName(name: string): { surname: string; qualifier: st
   return match ? { surname: match[1], qualifier: match[2].trim() } : { surname: name, qualifier: "" };
 }
 
-function degender(surname: string): string {
-  for (const [masculine, feminine] of GENDERED_SURNAME_SUFFIXES) {
-    if (surname.endsWith(feminine)) return surname.slice(0, -feminine.length) + masculine;
+function degenderWord(word: string): string {
+  for (const [feminine, masculine] of GENDERED_SURNAME_RULES) {
+    const match = feminine.exec(word);
+    if (!match) continue;
+    return match.index >= MIN_STEM ? word.slice(0, match.index) + masculine : word;
   }
-  return surname;
+  return word;
+}
+
+// Per part, so "Kałużna-Nowak" and "Kałużny-Nowak" also meet.
+function degender(surname: string): string {
+  return surname.split(/([- ])/).map(degenderWord).join("");
 }
 
 // The surname a lineage stands for, ignoring its qualifier — what a person's
