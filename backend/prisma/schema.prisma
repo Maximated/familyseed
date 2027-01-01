@@ -87,6 +87,14 @@ model User {
   // exists.
   passwordHash String? @map("password_hash")
 
+  // Appearance preferences (light/dark and color palette), kept on the
+  // account so they follow the user to every device. Null means "never
+  // chosen": the browser's own localStorage value, or the default, stands.
+  // Plain strings validated by the route, not enums, so adding a palette
+  // needs no migration.
+  theme   String? @db.VarChar(16)
+  palette String? @db.VarChar(16)
+
   createdAt DateTime @default(now()) @map("created_at")
 
   memberships           TreeMember[]

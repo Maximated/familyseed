@@ -32,9 +32,39 @@ const loginBodySchema = {
   additionalProperties: false,
 };
 
-function publicUser(user: { id: string; email: string | null; name: string | null; avatarUrl: string | null }) {
-  return { id: user.id, email: user.email, name: user.name, avatarUrl: user.avatarUrl };
+type UserRow = {
+  id: string;
+  email: string | null;
+  name: string | null;
+  avatarUrl: string | null;
+  theme: string | null;
+  palette: string | null;
+};
+
+function publicUser(user: UserRow) {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    avatarUrl: user.avatarUrl,
+    theme: user.theme,
+    palette: user.palette,
+  };
 }
+
+// Must match THEMES / PALETTES in the frontend's theme.ts.
+const THEMES = ["light", "dark"];
+const PALETTES = ["forest", "slate", "burgundy", "sepia", "vintage"];
+
+const updateAppearanceBodySchema = {
+  type: "object",
+  minProperties: 1,
+  properties: {
+    theme: { type: "string", enum: THEMES },
+    palette: { type: "string", enum: PALETTES },
+  },
+  additionalProperties: false,
+};
 
 const updateProfileBodySchema = {
   type: "object",
@@ -113,6 +143,16 @@ export default async function authRoutes(fastify: FastifyInstance) {
         where: { id: request.userId },
         data: { name: trimmed || null },
       });
+      return publicUser(updated);
+    },
+  );
+
+  fastify.patch(
+    "/me/appearance",
+    { preHandler: requireAuth, schema: { body: updateAppearanceBodySchema } },
+    async (request) => {
+      const { theme, palette } = request.body as { theme?: string; palette?: string };
+      const updated = await prisma.user.update({ where: { id: request.userId }, data: { theme, palette } });
       return publicUser(updated);
     },
   );

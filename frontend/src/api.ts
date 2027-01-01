@@ -258,7 +258,15 @@ async function throwIfNotOk(res: Response): Promise<void> {
 // Auth
 // ---------------------------------------------------------------------
 
-export type AuthUser = { id: string; email: string | null; name: string | null; avatarUrl: string | null };
+export type AuthUser = {
+  id: string;
+  email: string | null;
+  name: string | null;
+  avatarUrl: string | null;
+  // Appearance saved on the account; null until the user first picks one.
+  theme: string | null;
+  palette: string | null;
+};
 
 export async function login(email: string, password: string): Promise<AuthUser> {
   const res = await apiFetch("/auth/login", {
@@ -296,6 +304,15 @@ export async function updateProfile(name: string): Promise<AuthUser> {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name }),
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateAppearance(prefs: { theme?: string; palette?: string }): Promise<AuthUser> {
+  const res = await apiFetch("/auth/me/appearance", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(prefs),
   });
   return parseJsonOrThrow(res);
 }

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { syncAppearanceWithAccount } from "./theme";
 import {
   fetchCurrentUser,
   login as apiLogin,
@@ -47,6 +48,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       retryOnNetworkFailure(fetchCurrentUser)
         .then((u) => {
           if (cancelled) return;
+          // Only at mount: on a visibility re-check the user may be sitting
+          // in the tree, whose light/dark toggle holds its own state and
+          // would fall out of step if the theme changed under it.
+          if (initial) syncAppearanceWithAccount(u);
           // Same user as before: keep the existing object so nothing
           // keyed on it re-renders or resets for no reason.
           setUser((current) => {
@@ -85,16 +90,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const loggedIn = await apiLogin(email, password);
+    syncAppearanceWithAccount(loggedIn);
     setUser(loggedIn);
   }, []);
 
   const register = useCallback(async (email: string, password: string, name?: string) => {
     const created = await apiRegister(email, password, name);
+    syncAppearanceWithAccount(created);
     setUser(created);
   }, []);
 
   const logout = useCallback(async () => {
     await apiLogout();
+    syncAppearanceWithAccount(null);
     setUser(null);
   }, []);
 

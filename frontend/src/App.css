@@ -4211,6 +4211,28 @@ button.btn-outline:disabled {
   gap: 0.4rem;
 }
 
+/* On a phone an owner's six actions beside a long name pushed the row out
+   past the screen edge. The actions drop to a line of their own under
+   the name instead of scrolling or swiping into view: every action stays
+   visible, and a sideways gesture can't fight the page's own scroll. */
+@media (max-width: 720px) {
+  .home-tree-row {
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .home-tree-main {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
+  }
+
+  .home-tree-actions {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+}
+
 .home-actions-row {
   display: flex;
   gap: 0.6rem;

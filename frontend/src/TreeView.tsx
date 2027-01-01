@@ -531,6 +531,42 @@ function applyPanBounds(container: HTMLElement) {
   ]);
 }
 
+// family-chart's own fit centers the tree in the whole canvas, but the
+// canvas runs under the floating title bar and the +/- chips, so a fit
+// used to tuck the top and bottom generations behind them. This redoes
+// the same fit inside the band between those pieces: treeFit only ever
+// uses svg_dim's width/height, so the band's height goes in as the
+// height, and shifting y_off by top/k moves the centered result down by
+// `top` screen pixels. Only the default framing is bounded this way;
+// the user's own pan/zoom afterwards still reaches the whole canvas.
+const FIT_SAFE_GAP = 12;
+
+function fitTreeInSafeArea(chart: ReturnType<typeof f3.createChart>, transitionTime: number) {
+  const svg = chart.svg;
+  const dim = chart.store.getTree()?.dim;
+  if (!dim || !dim.width || !dim.height) return;
+  const rect = svg.getBoundingClientRect();
+
+  const topBars = [".app-header", ".level-nav-top"]
+    .map((sel) => document.querySelector(sel)?.getBoundingClientRect())
+    .filter((r): r is DOMRect => !!r && r.height > 0);
+  const bottomBar = document.querySelector(".level-nav-bottom")?.getBoundingClientRect();
+  const top = topBars.length ? Math.max(...topBars.map((r) => r.bottom)) - rect.top + FIT_SAFE_GAP : 0;
+  const bottom = bottomBar && bottomBar.height > 0 ? rect.bottom - bottomBar.top + FIT_SAFE_GAP : 0;
+
+  const height = rect.height - Math.max(0, top) - Math.max(0, bottom);
+  // A window too short to leave a usable band keeps the library's plain fit.
+  if (height < rect.height / 3) return;
+
+  const k = Math.min(rect.width / dim.width, height / dim.height, 1);
+  f3.handlers.treeFit({
+    svg,
+    svg_dim: { width: rect.width, height },
+    tree_dim: { ...dim, y_off: dim.y_off + Math.max(0, top) / k },
+    transition_time: transitionTime,
+  });
+}
+
 // Resolves once every g.link-text's `transform` attribute has stopped
 // changing for `quietMs` — used before a tree-image capture (see
 // handleExportTreeImage) instead of a fixed delay, since a fit-all's own
@@ -2357,7 +2393,14 @@ function App() {
         // tree (chart.updateMainId internally). Track that in our own stack
         // so a "back" button can undo it — the library only keeps main-id
         // history to recover from a deleted person, not for navigation.
-        chart.setAfterUpdate(() => {
+        chart.setAfterUpdate((props?: { initial?: boolean; tree_position?: string; transition_time?: number }) => {
+          // Every update that fit the tree (the first paint, tree_position
+          // "fit", or none given, which family-chart treats as "fit") is
+          // re-framed into the band between the bars. Started after the
+          // library's own transition, so it supersedes it on the same
+          // element instead of running as a second move.
+          const fitted = props?.initial || (props?.tree_position ?? "fit") === "fit";
+          if (fitted) fitTreeInSafeArea(chart, props?.initial ? 0 : (props?.transition_time ?? 1000));
           const newMainId = chart.getMainDatum().id;
           if (newMainId !== currentMainIdRef.current) {
             if (!isGoingBackRef.current && currentMainIdRef.current) {
@@ -3652,55 +3695,63 @@ function App() {
               render and the next, a hard pop with no acknowledgment of
               why it vanished. Fading/shrinking it out (and back in, if
               more room opens up again) reads as the button responding to
-              its own state instead of glitching away. */}
-          {mainPersonId && (
-            <div className="level-nav-row level-nav-top">
-              <button
-                type="button"
-                className={`level-nav-button${canCollapseAncestors ? "" : " level-nav-button-hidden"}`}
-                onClick={() => handleAncestorLevelsChange(-1)}
-                aria-label={t("app.collapseAncestors")}
-                title={t("app.collapseAncestors")}
-                disabled={!canCollapseAncestors}
-              >
-                <MinusIcon size={24} />
-              </button>
-              <button
-                type="button"
-                className={`level-nav-button${canExpandAncestors ? "" : " level-nav-button-hidden"}`}
-                onClick={() => handleAncestorLevelsChange(1)}
-                aria-label={t("app.expandAncestors")}
-                title={t("app.expandAncestors")}
-                disabled={!canExpandAncestors}
-              >
-                <PlusIcon size={24} />
-              </button>
-            </div>
-          )}
-          {mainPersonId && (
-            <div className="level-nav-row level-nav-bottom">
-              <button
-                type="button"
-                className={`level-nav-button${canCollapseDescendants ? "" : " level-nav-button-hidden"}`}
-                onClick={() => handleDescendantLevelsChange(-1)}
-                aria-label={t("app.collapseDescendants")}
-                title={t("app.collapseDescendants")}
-                disabled={!canCollapseDescendants}
-              >
-                <MinusIcon size={24} />
-              </button>
-              <button
-                type="button"
-                className={`level-nav-button${canExpandDescendants ? "" : " level-nav-button-hidden"}`}
-                onClick={() => handleDescendantLevelsChange(1)}
-                aria-label={t("app.expandDescendants")}
-                title={t("app.expandDescendants")}
-                disabled={!canExpandDescendants}
-              >
-                <PlusIcon size={24} />
-              </button>
-            </div>
-          )}
+              its own state instead of glitching away. The rows themselves
+              are mounted even before anyone is selected (empty, so the
+              :has() rule in App.css hides them): fitTreeInSafeArea
+              measures them on the very first paint, which happens before
+              mainPersonId is set. */}
+          <div className="level-nav-row level-nav-top">
+            {mainPersonId && (
+              <>
+                <button
+                  type="button"
+                  className={`level-nav-button${canCollapseAncestors ? "" : " level-nav-button-hidden"}`}
+                  onClick={() => handleAncestorLevelsChange(-1)}
+                  aria-label={t("app.collapseAncestors")}
+                  title={t("app.collapseAncestors")}
+                  disabled={!canCollapseAncestors}
+                >
+                  <MinusIcon size={24} />
+                </button>
+                <button
+                  type="button"
+                  className={`level-nav-button${canExpandAncestors ? "" : " level-nav-button-hidden"}`}
+                  onClick={() => handleAncestorLevelsChange(1)}
+                  aria-label={t("app.expandAncestors")}
+                  title={t("app.expandAncestors")}
+                  disabled={!canExpandAncestors}
+                >
+                  <PlusIcon size={24} />
+                </button>
+              </>
+            )}
+          </div>
+          <div className="level-nav-row level-nav-bottom">
+            {mainPersonId && (
+              <>
+                <button
+                  type="button"
+                  className={`level-nav-button${canCollapseDescendants ? "" : " level-nav-button-hidden"}`}
+                  onClick={() => handleDescendantLevelsChange(-1)}
+                  aria-label={t("app.collapseDescendants")}
+                  title={t("app.collapseDescendants")}
+                  disabled={!canCollapseDescendants}
+                >
+                  <MinusIcon size={24} />
+                </button>
+                <button
+                  type="button"
+                  className={`level-nav-button${canExpandDescendants ? "" : " level-nav-button-hidden"}`}
+                  onClick={() => handleDescendantLevelsChange(1)}
+                  aria-label={t("app.expandDescendants")}
+                  title={t("app.expandDescendants")}
+                  disabled={!canExpandDescendants}
+                >
+                  <PlusIcon size={24} />
+                </button>
+              </>
+            )}
+          </div>
         </div>
         {/* Timeline is currently unhooked here (not deleted — see
             Timeline.tsx) — its scroll position can't stay both linear-by-
