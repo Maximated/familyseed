@@ -102,7 +102,7 @@
   "legend": {
     "orderHint": "Un número junto al icono indica la 2ª unión (o posterior) con esa misma persona.",
     "hint": "Pulsa un icono de unión, o el de una tarjeta, para ver el detalle",
-    "toggleReveal": "Mostrar/ocultar la leyenda"
+    "title": "Leyenda"
   },
   "card": {
     "viewFull": "Ver ficha completa",

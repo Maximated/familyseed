@@ -27,6 +27,10 @@
   --chrome-gap: 0.75rem;
   --chrome-bar-height: 3.5rem;
   --chrome-clear: calc(var(--chrome-bar-height) + 2 * var(--chrome-gap));
+  /* Half the width of the top +/- chip with both buttons showing, which
+     sits centered in the title bar's line: the bar stops this far short
+     of the center, plus a gap. */
+  --level-chip-half: 3.25rem;
   --color-male: #c7dce4;
   --color-female: #f0cbb3;
   --color-other: #dccbea;
@@ -236,9 +240,19 @@ body {
 }
 
 /* A floating bar over the canvas, as wide as its own content: a short
-   title makes a short bar, a long one stretches it until it runs out of
-   window and the title ellipsizes. Out of flow, so the canvas underneath
-   takes the whole window. */
+   title makes a short bar, a long one stretches it until it reaches the
+   top +/- chip at the center of the same line, and the title ellipsizes. Out of flow, so the canvas underneath
+   takes the whole window.
+
+   Do NOT add a manual -webkit-backdrop-filter line next to this or any
+   other backdrop-filter in this file — the production build's CSS
+   minifier (unlike dev's unminified output) treats an explicit
+   vendor-prefixed declaration as "already handled" and drops the real,
+   unprefixed backdrop-filter from the shipped CSS entirely, leaving
+   nothing for the browser to apply (confirmed by diffing the built .css:
+   rules that had both lines shipped with only -webkit-backdrop-filter,
+   computing to backdrop-filter: none in the browser). The build's own
+   autoprefixer adds the prefixed fallback automatically. */
 .app-header {
   position: absolute;
   top: var(--chrome-gap);
@@ -246,7 +260,7 @@ body {
   z-index: 15;
   box-sizing: border-box;
   height: var(--chrome-bar-height);
-  max-width: calc(100% - 2 * var(--chrome-gap));
+  max-width: calc(50% - var(--level-chip-half) - 2 * var(--chrome-gap));
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -372,8 +386,7 @@ body {
    just taking whichever is bigger (was max(1.25rem, inset)) — on a
    notched iPhone that previously landed the button flush against the
    home-indicator's own gesture strip, easy to trigger "swipe up to exit"
-   by mistake reaching for it. Same formula .legend-toggle uses, so the
-   two stay aligned. */
+   by mistake reaching for it. */
 .canvas-fab {
   position: fixed;
   right: calc(env(safe-area-inset-right) + 1.25rem);
@@ -471,6 +484,24 @@ body {
 
 .mobile-actions-sheet .icon-button:disabled {
   background: color-mix(in srgb, var(--color-forest) 40%, transparent);
+}
+
+/* From the rail, panels (lineages, legend, statistics) open to its left,
+   level with their button, instead of below it: dropping down, they
+   covered the rail's own buttons underneath. The offset clears the rail's
+   padding plus the usual gap between floating pieces. */
+.header-right-actions .popover {
+  top: 0;
+  right: calc(100% + 0.5rem + var(--chrome-gap));
+}
+
+/* The rail's lower buttons (legend, statistics) grow their panel upward
+   from the button instead, or a tall one runs off the bottom of the
+   window. */
+.header-right-actions .popover-anchor-up .popover {
+  top: auto;
+  bottom: 0;
+  transform-origin: bottom right;
 }
 
 /* Lineages/statistics still open their existing .popover from within the
@@ -1098,8 +1129,11 @@ body {
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--chrome-bar-height);
   z-index: 5;
-  padding: 0.2rem 0.45rem;
+  padding: 0 0.45rem;
   border-radius: 999px;
   background: var(--color-chrome-glass);
   backdrop-filter: blur(12px);
@@ -1114,14 +1148,29 @@ body {
   pointer-events: none;
 }
 
-/* Below the floating title bar's strip, which now sits over the top of
-   the canvas. */
+/* On the title bar's own line (both chips are as tall as the bar, see
+   .level-nav-row), so the two read as one row of floating bars; the title bar stops short of it (see
+   --level-chip-half on .app-header). */
 .level-nav-top {
-  top: var(--chrome-clear);
+  top: var(--chrome-gap);
 }
 
+/* Too narrow for the icons and a title in half the window: the chip drops
+   below the bar again and the bar gets the full width back. */
+@media (max-width: 720px) {
+  .app-header {
+    max-width: calc(100% - 2 * var(--chrome-gap));
+  }
+
+  .level-nav-top {
+    top: var(--chrome-clear);
+  }
+}
+
+/* Mirrors the top chip: the same height, as far from the bottom edge as
+   the top one is from the top, so the two read as a pair. */
 .level-nav-bottom {
-  bottom: 0.75rem;
+  bottom: var(--chrome-gap);
 }
 
 /* Width/height pinned (a 24px icon inside a bigger tap target, see
@@ -1553,151 +1602,48 @@ body {
 }
 
 
-/* Collapsed behind a small corner trigger by default — the legend used to
-   permanently float over the canvas, which was fine in vertical mode's
-   tall canvas but ate too much of an already-short horizontal-mode canvas.
-   Hover (desktop) or a tap (touch/PWA — both toggle .legend-toggle-open,
-   see Legend.tsx) reveals the actual panel anchored to the same corner. */
-.legend-toggle {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  z-index: 5;
+/* The legend's panel, opened from its button in the tool rail (see
+   Legend.tsx). It takes the same .popover surface and placement as the
+   statistics panel next to it; this only lays out the symbols. */
+.legend-popover {
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
-/* Do NOT add a manual -webkit-backdrop-filter line next to this — the
-   production build's CSS minifier (unlike dev's unminified output) treats
-   an explicit vendor-prefixed declaration as "already handled" and drops
-   the real, unprefixed backdrop-filter from the shipped CSS entirely,
-   leaving nothing for the browser to apply (confirmed by diffing the built
-   .css: rules that had both lines shipped with only -webkit-backdrop-filter,
-   computing to backdrop-filter: none in the browser; .popover, which never
-   had a manual webkit line, shipped correctly with both — the build's own
-   autoprefixer generates it fine on its own). Leaving this one line is the
-   fix; the build adds the prefixed fallback automatically. */
-.legend-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
+.legend-list {
+  list-style: none;
+  margin: 0;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--color-forest) 12%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-forest-light) 35%, transparent);
-  backdrop-filter: blur(10px);
-  color: var(--color-forest);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-shadow-tint) 10%, transparent);
-  cursor: pointer;
-  transition: transform 180ms ease, box-shadow 180ms ease;
-}
-
-.legend-trigger:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-shadow-tint) 22%, transparent);
-}
-
-/* Reads as "expand out of this corner" — rotates to point back down-left
-   (closing) once the panel is actually open. */
-.legend-toggle-open .legend-trigger {
-  transform: rotate(180deg);
-}
-
-/* Touch/PWA: matches .canvas-fab exactly — same size, same fixed-to-
-   viewport positioning formula (so the two sit level with each other
-   instead of drifting out of alignment), same extra margin above the
-   safe-area inset. Reported: the two "deberían tener el mismo tamaño y
-   estar bien alineados", and both needed to move up off a notched
-   iPhone's own home-indicator gesture strip, not just this one. Left as
-   the smaller, absolutely-positioned 36px desktop version otherwise —
-   there's no adjacent menu FAB to line up with there, and no gesture zone
-   to avoid either. */
-@media (hover: none) {
-  .legend-toggle {
-    position: fixed;
-    left: calc(env(safe-area-inset-left) + 1.25rem);
-    bottom: calc(env(safe-area-inset-bottom) + 1.25rem);
-  }
-
-  .legend-trigger {
-    width: 56px;
-    height: 56px;
-  }
-
-  .legend-trigger svg {
-    width: 24px;
-    height: 24px;
-  }
-}
-
-/* Anchored to the same corner the trigger sits in, growing up and to the
-   right from there — bigger symbols (the whole point of the legend),
-   smaller labels, same floating-card treatment the trigger itself has.
-
-   position: fixed (not absolute) because this is portaled to document.body
-   — see Legend.tsx for why: backdrop-filter can't blur across the GPU
-   compositing layer boundary family-chart's own pan/zoom transform
-   creates, so the element has to live outside that subtree entirely for
-   the blur to actually render. left/bottom come from the trigger's own
-   measured rect via inline style, not this stylesheet.
-
-   No manual -webkit-backdrop-filter line here on purpose — see the comment
-   on .legend-trigger above for why adding one silently kills this in the
-   production build. */
-.legend-panel {
-  position: fixed;
-  z-index: 5;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.9rem;
-  width: max-content;
-  max-width: min(420px, calc(100vw - 64px));
-  padding: 0.6rem 1rem;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--color-forest-light) 35%, transparent);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-shadow-tint) 10%, transparent);
-  opacity: 0;
-  transform: translateY(6px);
-  pointer-events: none;
-  transition: opacity 150ms ease, transform 150ms ease;
-}
-
-/* Visibility is driven entirely by the JS-owned .legend-panel-open class
-   now (see Legend.tsx) — a plain :hover rule here would fight a click that
-   closes it while the pointer is still resting on the trigger. Not a
-   descendant selector off .legend-toggle-open any more: the panel is
-   portaled out of that wrapper (see above), so it's its own top-level
-   class instead of relying on DOM nesting. */
-.legend-panel-open {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .legend-item {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.55rem;
 }
 
 .legend-icon {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: 22px;
   color: var(--color-forest);
   line-height: 1;
 }
 
 .legend-label {
-  font-size: 0.65rem;
-  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  color: var(--color-forest);
 }
 
 .legend-hint {
-  flex-basis: 100%;
-  text-align: center;
-  font-size: 0.65rem;
+  margin: 0;
+  font-size: 0.75rem;
   font-style: italic;
   color: var(--color-text-secondary);
 }
@@ -1722,7 +1668,7 @@ body {
    the blur to actually render. x/y are already viewport coordinates.
 
    No manual -webkit-backdrop-filter line here on purpose — see the comment
-   on .legend-trigger for why adding one silently kills this in the
+   on .app-header for why adding one silently kills this in the
    production build. */
 .hover-preview {
   position: fixed;
@@ -3365,7 +3311,7 @@ body {
    below, that same element also carries backdrop-filter plus
    overflow-y: auto — exactly the kind of transform + backdrop-filter +
    overflow combination this file already calls out as fragile elsewhere
-   (see the GPU-layer comments on .legend-trigger and HoverPreview), and
+   (see the GPU-layer comments on .hover-preview and HoverPreview.tsx), and
    is what silently broke the blur on those panels once the animation
    settled. Opacity never has this problem — it doesn't force a
    persistent transform, so there's nothing to fight with backdrop-filter.

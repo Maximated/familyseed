@@ -102,7 +102,7 @@
   "legend": {
     "orderHint": "A number beside the icon means the 2nd (or later) union with that same person.",
     "hint": "Click a union icon or a person card to view details",
-    "toggleReveal": "Show/hide legend"
+    "title": "Legend"
   },
   "card": {
     "viewFull": "View full profile",

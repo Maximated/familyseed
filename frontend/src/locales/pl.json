@@ -102,7 +102,7 @@
   "legend": {
     "orderHint": "Liczba obok ikony oznacza 2. (lub kolejny) związek z tą samą osobą.",
     "hint": "Kliknij ikonę związku lub kartę osoby, aby zobaczyć szczegóły",
-    "toggleReveal": "Pokaż/ukryj legendę"
+    "title": "Legenda"
   },
   "card": {
     "viewFull": "Zobacz pełną kartę",

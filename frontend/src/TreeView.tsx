@@ -3424,8 +3424,10 @@ function App() {
         {theme === "light" ? <MoonIcon /> : <SunIcon />}
       </button>
 
+      <Legend />
+
       <div
-        className="popover-anchor"
+        className="popover-anchor popover-anchor-up"
         ref={statsMenuRef}
         onMouseEnter={revealStatsPanel}
         onMouseLeave={cancelRevealStatsPanel}
@@ -3584,7 +3586,6 @@ function App() {
               <p className="tree-loading-label">{t("app.loadingTree")}</p>
             </div>
           )}
-          <Legend />
           {!myIdentityPersonId && !identityBannerDismissed && !loading && (
             <div className="identity-banner">
               <span>{t("identityBanner.prompt")}</span>
