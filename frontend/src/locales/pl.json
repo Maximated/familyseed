@@ -544,7 +544,8 @@
     "century": "wiek {{roman}}"
   },
   "errors": {
-    "apiResponded": "API odpowiedziało kodem {{status}}"
+    "apiResponded": "API odpowiedziało kodem {{status}}",
+    "notJson": "Nie udało się odczytać odpowiedzi serwera: zamiast aplikacji odpowiedziało coś po drodze (np. zabezpieczenie antybotowe proxy). Odśwież stronę i spróbuj ponownie."
   },
   "auth": {
     "loginTitle": "Zaloguj się",

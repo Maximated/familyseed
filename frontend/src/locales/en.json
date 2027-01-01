@@ -542,7 +542,8 @@
     "century": "{{roman}} century"
   },
   "errors": {
-    "apiResponded": "API responded with status {{status}}"
+    "apiResponded": "API responded with status {{status}}",
+    "notJson": "Couldn't read the server's reply: something between you and the app (such as the proxy's bot check) answered instead. Reload the page and try again."
   },
   "auth": {
     "loginTitle": "Sign in",

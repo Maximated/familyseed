@@ -232,11 +232,18 @@ export async function retryOnNetworkFailure<T>(fn: () => Promise<T>, delaysMs: n
   }
 }
 
+// A 2xx whose body isn't JSON never comes from the backend: it's something
+// in front of it answering instead, in practice BunkerWeb's antibot
+// challenge page (fetch follows its redirect to /challenge and lands on a
+// 200 HTML page). Returning that as `null` surfaced as "cannot destructure
+// property 'owned' of null" on the home screen, which pointed nowhere.
 async function parseJsonOrThrow(res: Response) {
-  const body = await res.json().catch(() => null);
+  const body = await res.json().catch(() => undefined);
   if (!res.ok) {
     throw new Error(body?.error ?? i18n.t("errors.apiResponded", { status: res.status }));
   }
+  // 204 is the backend's own "done, nothing to return".
+  if (body === undefined && res.status !== 204) throw new Error(i18n.t("errors.notJson"));
   return body;
 }
 

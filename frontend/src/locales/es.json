@@ -542,7 +542,8 @@
     "century": "S. {{roman}}"
   },
   "errors": {
-    "apiResponded": "La API respondió {{status}}"
+    "apiResponded": "La API respondió {{status}}",
+    "notJson": "No se pudo leer la respuesta del servidor: algo entre tú y la app (como la comprobación antibot del proxy) respondió en su lugar. Recarga la página e inténtalo de nuevo."
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
