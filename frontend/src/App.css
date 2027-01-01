@@ -14,6 +14,11 @@
      and the same formula lands on a tobacco brown in dark mode. Opaque,
      so the tree is cut off cleanly where it passes under a bar. */
   --color-chrome-band: color-mix(in srgb, var(--color-engraving) 12%, var(--color-bg));
+  /* The same tone, see-through, for the bars that float over the tree
+     canvas (with a backdrop blur): the tree passing behind them shows as
+     a soft blur instead of being cut off. The home screen's tree cards
+     don't float over anything and keep the solid tone. */
+  --color-chrome-glass: color-mix(in srgb, var(--color-chrome-band) 75%, transparent);
   /* The floating title bar's fixed height and its distance from the window
      edges. --chrome-clear is everything the bar takes from the top of the
      canvas (gap + bar + gap): the rail and the canvas's own top-edge
@@ -88,6 +93,12 @@
   --color-divider: #e5e5e5;
   --color-disabled-bg: #ececec;
   --color-text-muted: #9ca3af;
+  /* Map markers (see MapView.tsx, which reads these at draw time). The
+     same in both modes: the map tiles are always light. */
+  --color-map-birth: #2d6a4f;
+  --color-map-death: #6b7280;
+  --color-map-union: #e07a29;
+  --color-map-mixed: #1b4332;
   --timeline-width: 132px;
   color-scheme: light;
 }
@@ -241,7 +252,8 @@ body {
   gap: 1rem;
   padding: 0 1rem 0 0.75rem;
   border-radius: 14px;
-  background: var(--color-chrome-band);
+  background: var(--color-chrome-glass);
+  backdrop-filter: blur(12px);
   box-shadow: 0 4px 16px color-mix(in srgb, var(--color-shadow-tint) 10%, transparent);
 }
 
@@ -333,9 +345,8 @@ body {
    when a tool is added. It starts below the title bar's whole strip (see
    --chrome-clear), not level with it, so the two never touch even when a
    long title stretches the top bar all the way across. Fixed to the
-   viewport: it's rendered inside the header, which is now a shrink-to-fit
-   floating box itself, so positioning against it would put this next to
-   the title instead of at the window's edge. */
+   viewport, and rendered outside the header (see TreeView.tsx): the
+   header's backdrop-filter would otherwise become its containing block. */
 .header-right-actions {
   position: fixed;
   top: var(--chrome-clear);
@@ -347,7 +358,8 @@ body {
   gap: 0.3rem;
   padding: 0.5rem;
   border-radius: 14px;
-  background: var(--color-chrome-band);
+  background: var(--color-chrome-glass);
+  backdrop-filter: blur(12px);
   box-shadow: 0 4px 16px color-mix(in srgb, var(--color-shadow-tint) 10%, transparent);
 }
 
@@ -1077,17 +1089,28 @@ body {
 
 /* Level-navigation buttons (arriba/abajo — ascendant/descendant window for
    whoever's selected), fixed at the canvas edges rather than pinned to the
-   selected card, by request. No box of any kind, deliberately — same
-   opacity + drop-shadow recipe as the union marriage mark
-   (.union-mark-icons below) rather than the app's usual .icon-button plate,
-   just without that icon's hover-only reveal: these stay visible by
-   default (partly transparent) since there's no line to hover first. */
+   selected card, by request. Each pair sits in a glass chip like the other
+   floating bars: they used to be bare, half-transparent glyphs that were
+   barely visible against the tree. The row is the chip, so it collapses
+   with its buttons when one of them is hidden. */
 .level-nav-row {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   z-index: 5;
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  background: var(--color-chrome-glass);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-shadow-tint) 10%, transparent);
+  transition: opacity 150ms ease;
+}
+
+/* Nothing left to press in this row (the tree is fully open that way and
+   already at zero): hide the chip too, or an empty capsule stays behind. */
+.level-nav-row:not(:has(.level-nav-button:not(.level-nav-button-hidden))) {
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -1101,8 +1124,8 @@ body {
   bottom: 0.75rem;
 }
 
-/* Width/height pinned to the icon's own size (see PlusIcon/MinusIcon's
-   size={28} in TreeView.tsx) rather than left implicit — a CSS transition
+/* Width/height pinned (a 24px icon inside a bigger tap target, see
+   PlusIcon/MinusIcon in TreeView.tsx) rather than left implicit — a CSS transition
    needs two concrete numbers to animate between, and .level-nav-button-
    hidden below transitions this same width down to 0. Margin (not the
    row's old `gap`) carries the spacing between the two buttons, for the
@@ -1111,30 +1134,26 @@ body {
    what kept the surviving "+"/"-" off-center once its sibling collapsed
    to nothing — margin transitions away along with it instead. */
 .level-nav-button {
-  pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   background: none;
   border: none;
-  width: 28px;
-  height: 28px;
-  padding: 0.35rem;
-  margin: 0 0.375rem;
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  margin: 0 0.1rem;
   overflow: hidden;
   color: var(--color-forest);
-  opacity: 0.55;
   cursor: pointer;
-  filter: drop-shadow(0 1px 3px var(--color-union-hover-shadow));
-  transition: opacity 150ms ease, transform 150ms ease, filter 150ms ease, width 150ms ease,
+  transition: color 150ms ease, opacity 150ms ease, transform 150ms ease, width 150ms ease,
     margin 150ms ease, padding 150ms ease;
 }
 
 .level-nav-button:hover,
 .level-nav-button:focus-visible {
-  opacity: 1;
-  transform: scale(1.15);
-  filter: drop-shadow(0 2px 6px var(--color-union-hover-shadow));
+  color: var(--color-amber);
+  transform: scale(1.1);
 }
 
 .level-nav-button:active {
@@ -1166,7 +1185,7 @@ body {
   pointer-events: none;
   width: 0;
   margin: 0;
-  padding: 0.35rem 0;
+  padding: 0;
 }
 
 .tree-container {
@@ -1187,26 +1206,23 @@ body {
    container's own flat background but behind everything family-chart
    renders into this element (cards paint their own opaque background, so
    the watermark only ever shows through the empty space around them). */
+/* The SVG is used as a mask, not painted as an image: its shape is filled
+   with the palette's main color, so the silhouette follows the palette and
+   the mode (a dark tint on light backgrounds, a pale one on dark). It used
+   to be drawn in the SVG's own green and inverted for dark mode, which
+   turned it purple. */
 .tree-container::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: url("/images/tree-watermark.svg");
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: min(90vmin, 900px);
+  background-color: var(--color-forest);
+  mask-image: url("/images/tree-watermark.svg");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: min(90vmin, 900px);
   opacity: 0.07;
   pointer-events: none;
-}
-
-/* The SVG's own fill is a near-black forest green, meant to sit as a
-   near-invisible tint over the light cream background — on dark graphite
-   that same dark green would nearly disappear instead of read as a
-   watermark, so dark mode inverts it (alpha is untouched by invert(),
-   only the RGB channels) rather than shipping a second asset. */
-:root[data-theme="dark"] .tree-container::before {
-  filter: invert(1);
 }
 
 /* Set on the container only for the duration of a transparent-background
@@ -4075,21 +4091,20 @@ button.btn-outline:disabled {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: url("/images/tree-watermark.svg");
-  background-repeat: no-repeat;
+  /* A mask filled with the palette's main color, like the tree canvas's
+     own watermark (see .tree-container::before). */
+  background-color: var(--color-forest);
+  mask-image: url("/images/tree-watermark.svg");
+  mask-repeat: no-repeat;
   /* Anchored to the bottom of the page (growing up, roots at the floor)
      instead of centered, so it sits in the empty space below the tree
      list instead of fighting the list rows for the same area. Lifted off
      the true bottom edge (not flush, let alone bleeding past it) so it
      doesn't collide with the version/attribution footer text down there. */
-  background-position: bottom 100px center;
-  background-size: min(65vmin, 650px);
+  mask-position: bottom 100px center;
+  mask-size: min(65vmin, 650px);
   opacity: 0.07;
   pointer-events: none;
-}
-
-:root[data-theme="dark"] .home-screen::before {
-  filter: invert(1);
 }
 
 .home-header {
@@ -4415,6 +4430,56 @@ button.btn-outline:disabled {
   border-radius: 10px;
   padding: 1rem 1.25rem 1.25rem;
   background: var(--color-surface);
+}
+
+.palette-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.6rem;
+}
+
+.palette-option {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--color-forest);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.palette-option:hover {
+  transform: translateY(-1px);
+}
+
+.palette-option-selected {
+  border-color: var(--color-amber);
+}
+
+.palette-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  height: 44px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px var(--color-divider);
+}
+
+.palette-swatch-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.palette-option-selected .palette-option-name {
+  font-weight: 700;
 }
 
 .settings-section legend {

@@ -3502,43 +3502,47 @@ function App() {
           </h1>
         )}
 
-        {isHoverCapable ? (
-          // A fixed vertical rail down the right edge of the canvas, always
-          // — search, lineages, add person, create relationship, GEDCOM,
-          // orientation, statistics, in that order. No overflow menu: once
-          // duplicates/unrelated/trash/share moved to the tree's own
-          // statistics screen on the home list (see TreeStatsView), these
-          // seven are the only actions left and all fit as plain icons.
-          // Bare icon-only buttons floating on the canvas, no plate behind
-          // the column — same reasoning as .level-nav-button's own
-          // no-box treatment.
-          <div className="header-right-actions">{treeActionButtons}</div>
-        ) : (
-          // Touch/PWA: the same rail felt cramped and sat right next to the
-          // title on a narrow install — collapsed behind one thumb-reachable
-          // FAB in the bottom corner instead, opening a bottom sheet with
-          // the same 7 actions (adapt.md's own guidance: bottom sheets over
-          // dropdowns, controls within thumb reach, for exactly this kind
-          // of touch layout call).
-          <>
-            <button
-              type="button"
-              className="canvas-fab"
-              onClick={() => setShowMobileActions((v) => !v)}
-              aria-label={t("app.moreActions")}
-              aria-expanded={showMobileActions}
-            >
-              <MenuIcon size={24} />
-            </button>
-            {showMobileActions && (
-              <>
-                <div className="mobile-actions-backdrop" />
-                <div className="mobile-actions-sheet">{treeActionButtons}</div>
-              </>
-            )}
-          </>
-        )}
       </header>
+      {/* Outside the header on purpose: the header's backdrop-filter makes it
+          the containing block for position: fixed descendants, which
+          would pin the rail, the touch FAB and its sheet to the header
+          instead of the window. */}
+      {isHoverCapable ? (
+        // A fixed vertical rail down the right edge of the canvas, always
+        // — search, lineages, add person, create relationship, GEDCOM,
+        // orientation, statistics, in that order. No overflow menu: once
+        // duplicates/unrelated/trash/share moved to the tree's own
+        // statistics screen on the home list (see TreeStatsView), these
+        // seven are the only actions left and all fit as plain icons.
+        // Bare icon-only buttons floating on the canvas, no plate behind
+        // the column — same reasoning as .level-nav-button's own
+        // no-box treatment.
+        <div className="header-right-actions">{treeActionButtons}</div>
+      ) : (
+        // Touch/PWA: the same rail felt cramped and sat right next to the
+        // title on a narrow install — collapsed behind one thumb-reachable
+        // FAB in the bottom corner instead, opening a bottom sheet with
+        // the same 7 actions (adapt.md's own guidance: bottom sheets over
+        // dropdowns, controls within thumb reach, for exactly this kind
+        // of touch layout call).
+        <>
+          <button
+            type="button"
+            className="canvas-fab"
+            onClick={() => setShowMobileActions((v) => !v)}
+            aria-label={t("app.moreActions")}
+            aria-expanded={showMobileActions}
+          >
+            <MenuIcon size={24} />
+          </button>
+          {showMobileActions && (
+            <>
+              <div className="mobile-actions-backdrop" />
+              <div className="mobile-actions-sheet">{treeActionButtons}</div>
+            </>
+          )}
+        </>
+      )}
       {error && <p className="status status-error">{error}</p>}
       <div className="main-area">
         <div className="tree-canvas-wrap">
@@ -3658,7 +3662,7 @@ function App() {
                 title={t("app.collapseAncestors")}
                 disabled={!canCollapseAncestors}
               >
-                <MinusIcon size={28} />
+                <MinusIcon size={24} />
               </button>
               <button
                 type="button"
@@ -3668,7 +3672,7 @@ function App() {
                 title={t("app.expandAncestors")}
                 disabled={!canExpandAncestors}
               >
-                <PlusIcon size={28} />
+                <PlusIcon size={24} />
               </button>
             </div>
           )}
@@ -3682,7 +3686,7 @@ function App() {
                 title={t("app.collapseDescendants")}
                 disabled={!canCollapseDescendants}
               >
-                <MinusIcon size={28} />
+                <MinusIcon size={24} />
               </button>
               <button
                 type="button"
@@ -3692,7 +3696,7 @@ function App() {
                 title={t("app.expandDescendants")}
                 disabled={!canExpandDescendants}
               >
-                <PlusIcon size={28} />
+                <PlusIcon size={24} />
               </button>
             </div>
           )}

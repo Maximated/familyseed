@@ -603,6 +603,14 @@
     "themeLegend": "Apariencia",
     "themeLight": "Claro",
     "themeDark": "Oscuro",
+    "paletteLegend": "Paleta de colores",
+    "palette": {
+      "forest": "Bosque",
+      "slate": "Pizarra",
+      "burgundy": "Burdeos",
+      "sepia": "Sepia",
+      "vintage": "Vintage"
+    },
     "orientationLegend": "Orientación por defecto del árbol",
     "orientationVertical": "Vista vertical",
     "orientationHorizontal": "Vista horizontal"

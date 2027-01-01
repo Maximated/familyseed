@@ -6,7 +6,7 @@ import { useAuth } from "./AuthContext";
 import { convertHeicIfNeeded } from "./heic";
 import { resizeImage } from "./media";
 import i18n, { SUPPORTED_LANGUAGES, type SupportedLanguage } from "./i18n";
-import { getTheme, setTheme as persistTheme, type Theme } from "./theme";
+import { getPalette, getTheme, PALETTES, setPalette as persistPalette, setTheme as persistTheme, type Palette, type Theme } from "./theme";
 import { getDefaultOrientation, setDefaultOrientation, type TreeOrientation } from "./preferences";
 import PhotoCropModal from "./PhotoCropModal";
 import PhotoDropzone from "./PhotoDropzone";
@@ -18,6 +18,18 @@ const LANGUAGE_LABEL: Record<SupportedLanguage, string> = {
   es: "Español",
   en: "English",
   pl: "Polski",
+};
+
+// Each palette's own background, main, secondary and accent colors, per
+// mode, for its swatch. Written out here rather than read from palettes.css
+// because a swatch has to show a palette that isn't the one applied; keep
+// them in step with palettes.css.
+const PALETTE_PREVIEW: Record<Palette, Record<Theme, [string, string, string, string]>> = {
+  forest: { light: ["#faf6ef", "#1b4332", "#74a892", "#8a642a"], dark: ["#18130e", "#cfe3d8", "#74a892", "#d9b06a"] },
+  slate: { light: ["#f3f5f7", "#1f3a52", "#7f9bb3", "#9a5b34"], dark: ["#11161c", "#d3e0ec", "#7f9bb3", "#e3a474"] },
+  burgundy: { light: ["#f8f2ef", "#5a1f2b", "#b57f88", "#8a642a"], dark: ["#170e10", "#f0d8dc", "#b57f88", "#d9b06a"] },
+  sepia: { light: ["#f4ede1", "#4a3424", "#a8896a", "#8f4f2a"], dark: ["#15100b", "#ecdcc4", "#a8896a", "#dc9a6c"] },
+  vintage: { light: ["#faf2d9", "#46433b", "#aea897", "#7f6d36"], dark: ["#1a1812", "#f3ead0", "#aea897", "#fadf8f"] },
 };
 
 export default function SettingsScreen() {
@@ -36,6 +48,7 @@ export default function SettingsScreen() {
 
   const [language, setLanguage] = useState<SupportedLanguage>(i18n.language as SupportedLanguage);
   const [theme, setThemeState] = useState<Theme>(getTheme());
+  const [palette, setPaletteState] = useState<Palette>(getPalette());
   const [orientation, setOrientationState] = useState<TreeOrientation>(getDefaultOrientation());
 
   async function handleAvatarFile(file: File) {
@@ -87,6 +100,11 @@ export default function SettingsScreen() {
   function handleThemeChange(next: Theme) {
     persistTheme(next);
     setThemeState(next);
+  }
+
+  function handlePaletteChange(next: Palette) {
+    persistPalette(next);
+    setPaletteState(next);
   }
 
   function handleOrientationChange(next: TreeOrientation) {
@@ -156,6 +174,32 @@ export default function SettingsScreen() {
           <legend>{t("settings.themeLegend")}</legend>
           <IOSToggle checked={theme === "light"} onChange={() => handleThemeChange("light")} label={t("settings.themeLight")} />
           <IOSToggle checked={theme === "dark"} onChange={() => handleThemeChange("dark")} label={t("settings.themeDark")} />
+        </fieldset>
+
+        <fieldset className="settings-section">
+          <legend>{t("settings.paletteLegend")}</legend>
+          <div className="palette-options" role="radiogroup" aria-label={t("settings.paletteLegend")}>
+            {PALETTES.map((id) => {
+              const [bg, main, secondary, accent] = PALETTE_PREVIEW[id][theme];
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={palette === id}
+                  className={`palette-option${palette === id ? " palette-option-selected" : ""}`}
+                  onClick={() => handlePaletteChange(id)}
+                >
+                  <span className="palette-swatch" style={{ background: bg }} aria-hidden="true">
+                    {[main, secondary, accent].map((color, i) => (
+                      <span key={i} className="palette-swatch-dot" style={{ background: color }} />
+                    ))}
+                  </span>
+                  <span className="palette-option-name">{t(`settings.palette.${id}`)}</span>
+                </button>
+              );
+            })}
+          </div>
         </fieldset>
 
         <fieldset className="settings-section">

@@ -11,12 +11,20 @@ type Props = {
   onClose: () => void;
 };
 
-const KIND_COLOR: Record<MapEventKind, string> = {
-  BIRTH: "#2d6a4f",
-  DEATH: "#6b7280",
-  UNION: "#e07a29",
+// The palette's map colors (see --color-map-* in App.css/palettes.css).
+// The legend can use the var() directly, but Leaflet writes its colors
+// into SVG attributes, where var() doesn't resolve, so markers and paths
+// get the computed value, read each time the layer is drawn.
+const KIND_COLOR_VAR: Record<MapEventKind, string> = {
+  BIRTH: "--color-map-birth",
+  DEATH: "--color-map-death",
+  UNION: "--color-map-union",
 };
-const MIXED_COLOR = "#1b4332";
+const MIXED_COLOR_VAR = "--color-map-mixed";
+
+function cssColor(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
 const KIND_SYMBOL: Record<MapEventKind, string> = { BIRTH: "★", DEATH: "✝", UNION: "⚭" };
 const KINDS: MapEventKind[] = ["BIRTH", "DEATH", "UNION"];
 
@@ -103,7 +111,7 @@ export default function MapView({ treeId, onNavigateToPerson, onClose }: Props) 
             [birth.lat, birth.lng],
             [death.lat, death.lng],
           ],
-          { color: MIXED_COLOR, weight: 1.5, opacity: 0.45, dashArray: "4 4", interactive: false },
+          { color: cssColor(MIXED_COLOR_VAR), weight: 1.5, opacity: 0.45, dashArray: "4 4", interactive: false },
         ).addTo(layer);
       }
     }
@@ -111,7 +119,7 @@ export default function MapView({ treeId, onNavigateToPerson, onClose }: Props) 
     const locations = groupByLocation(visibleEvents);
     for (const location of locations) {
       const kinds = new Set(location.events.map((e) => e.kind));
-      const color = kinds.size === 1 ? KIND_COLOR[location.events[0].kind] : MIXED_COLOR;
+      const color = cssColor(kinds.size === 1 ? KIND_COLOR_VAR[location.events[0].kind] : MIXED_COLOR_VAR);
       const marker = L.circleMarker([location.lat, location.lng], {
         radius: 6 + Math.min(location.events.length, 20) * 0.6,
         color: "#fff",
@@ -179,7 +187,7 @@ export default function MapView({ treeId, onNavigateToPerson, onClose }: Props) 
             {KINDS.map((kind) => (
               <label key={kind} className="map-view-filter">
                 <input type="checkbox" checked={visibleKinds.has(kind)} onChange={() => toggleKind(kind)} />
-                <span className="map-view-swatch" style={{ background: KIND_COLOR[kind] }} />
+                <span className="map-view-swatch" style={{ background: `var(${KIND_COLOR_VAR[kind]})` }} />
                 {t(`map.kind.${kind}`)}
               </label>
             ))}

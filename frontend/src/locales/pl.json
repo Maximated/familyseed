@@ -605,6 +605,14 @@
     "themeLegend": "Wygląd",
     "themeLight": "Jasny",
     "themeDark": "Ciemny",
+    "paletteLegend": "Paleta kolorów",
+    "palette": {
+      "forest": "Las",
+      "slate": "Łupek",
+      "burgundy": "Burgund",
+      "sepia": "Sepia",
+      "vintage": "Vintage"
+    },
     "orientationLegend": "Domyślna orientacja drzewa",
     "orientationVertical": "Widok pionowy",
     "orientationHorizontal": "Widok poziomy"

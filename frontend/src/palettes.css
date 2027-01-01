@@ -1,0 +1,207 @@
+/* Color palettes, chosen in Settings and applied to the whole app as
+   data-palette on <html> (see theme.ts). "Forest", the original, has no
+   block here: it is the default set of tokens at the top of App.css.
+
+   Each palette sets both modes, and every selector names the mode as well
+   as the palette, so a palette always beats App.css's own dark-mode block
+   whichever file loads last. Only the base tokens change; everything App.css
+   derives from them (tints, the bars' tone, dividers, input borders) follows
+   on its own.
+
+   Male / female / other keep their roles in every palette (one cool, one
+   warm, one violet), only retuned to sit with the palette's background, so
+   the legend still reads the same. The map colors are the same in both
+   modes because the map tiles are always light. */
+
+/* Pizarra · Slate blue-grey with a copper accent. */
+:root[data-palette="slate"][data-theme="light"] {
+  --color-bg: #f3f5f7;
+  --color-surface: #ffffff;
+  --color-forest: #1f3a52;
+  --color-forest-light: #7f9bb3;
+  --color-amber: #9a5b34;
+  --color-amber-pale: #e6b391;
+  --color-amber-strong: #b8733f;
+  --color-amber-deep: #7d4525;
+  --color-on-amber: #2a1206;
+  --color-engraving: #9a5b34;
+  --color-gold-edge: rgba(154,91,52,0.4);
+  --color-gold-edge-faint: rgba(154,91,52,0.08);
+  --color-male: #c3d3e6;
+  --color-female: #efc9bd;
+  --color-other: #d8cdea;
+  --color-shadow-tint: #1f3a52;
+  --color-text-secondary: #3b4756;
+  --color-avatar-well: #141b23;
+}
+
+:root[data-palette="slate"] {
+  --color-map-birth: #2f5f8a;
+  --color-map-death: #6b7280;
+  --color-map-union: #b8733f;
+  --color-map-mixed: #1f3a52;
+}
+
+:root[data-palette="slate"][data-theme="dark"] {
+  --color-bg: #11161c;
+  --color-surface: #1a212a;
+  --color-forest: #d3e0ec;
+  --color-forest-light: #7f9bb3;
+  --color-amber: #e3a474;
+  --color-amber-pale: #efc19c;
+  --color-amber-strong: #cf8a55;
+  --color-amber-deep: #7d4525;
+  --color-on-amber: #240f02;
+  --color-engraving: #eab48a;
+  --color-gold-edge: rgba(234,180,138,0.4);
+  --color-gold-edge-faint: rgba(234,180,138,0.05);
+  --color-male: #c3d3e6;
+  --color-female: #efc9bd;
+  --color-other: #d8cdea;
+  --color-text-secondary: #a6b4c2;
+  --color-avatar-well: #dfe6ee;
+}
+
+/* Burdeos · Wine red with the same antique gold as Forest. */
+:root[data-palette="burgundy"][data-theme="light"] {
+  --color-bg: #f8f2ef;
+  --color-surface: #ffffff;
+  --color-forest: #5a1f2b;
+  --color-forest-light: #b57f88;
+  --color-amber: #8a642a;
+  --color-amber-pale: #e2c078;
+  --color-amber-strong: #b8863f;
+  --color-amber-deep: #8a642a;
+  --color-on-amber: #2a1a05;
+  --color-engraving: #8a642a;
+  --color-male: #c9d8e0;
+  --color-female: #f1cdbd;
+  --color-other: #dcc9e3;
+  --color-shadow-tint: #5a1f2b;
+  --color-text-secondary: #4a3a3d;
+  --color-avatar-well: #1f1214;
+}
+
+:root[data-palette="burgundy"] {
+  --color-map-birth: #8a2f42;
+  --color-map-death: #6b6466;
+  --color-map-union: #b8863f;
+  --color-map-mixed: #5a1f2b;
+}
+
+:root[data-palette="burgundy"][data-theme="dark"] {
+  --color-bg: #170e10;
+  --color-surface: #23161a;
+  --color-forest: #f0d8dc;
+  --color-forest-light: #b57f88;
+  --color-amber: #d9b06a;
+  --color-amber-pale: #ecc98a;
+  --color-amber-strong: #c99a4e;
+  --color-amber-deep: #8a642a;
+  --color-on-amber: #201200;
+  --color-engraving: #e8c98a;
+  --color-male: #c9d8e0;
+  --color-female: #f1cdbd;
+  --color-other: #dcc9e3;
+  --color-text-secondary: #c2aaae;
+  --color-avatar-well: #ecdcdf;
+}
+
+/* Sepia · Tobacco browns with a rust accent, like an old photograph. */
+:root[data-palette="sepia"][data-theme="light"] {
+  --color-bg: #f4ede1;
+  --color-surface: #fbf7f0;
+  --color-forest: #4a3424;
+  --color-forest-light: #a8896a;
+  --color-amber: #8f4f2a;
+  --color-amber-pale: #e0a57e;
+  --color-amber-strong: #b36a3c;
+  --color-amber-deep: #7a3f1f;
+  --color-on-amber: #2a1206;
+  --color-engraving: #8f4f2a;
+  --color-gold-edge: rgba(143,79,42,0.4);
+  --color-gold-edge-faint: rgba(143,79,42,0.08);
+  --color-male: #cdd6d4;
+  --color-female: #e8cdb6;
+  --color-other: #d8ccd9;
+  --color-shadow-tint: #4a3424;
+  --color-text-secondary: #5a4a3c;
+  --color-avatar-well: #22180f;
+}
+
+:root[data-palette="sepia"] {
+  --color-map-birth: #7a5a3a;
+  --color-map-death: #6f6a62;
+  --color-map-union: #b36a3c;
+  --color-map-mixed: #4a3424;
+}
+
+:root[data-palette="sepia"][data-theme="dark"] {
+  --color-bg: #15100b;
+  --color-surface: #211a12;
+  --color-forest: #ecdcc4;
+  --color-forest-light: #a8896a;
+  --color-amber: #dc9a6c;
+  --color-amber-pale: #ebbb96;
+  --color-amber-strong: #c97f4f;
+  --color-amber-deep: #7a3f1f;
+  --color-on-amber: #240f02;
+  --color-engraving: #e3ab80;
+  --color-gold-edge: rgba(227,171,128,0.4);
+  --color-gold-edge-faint: rgba(227,171,128,0.05);
+  --color-male: #cdd6d4;
+  --color-female: #e8cdb6;
+  --color-other: #d8ccd9;
+  --color-text-secondary: #bfae98;
+  --color-avatar-well: #eadfce;
+}
+
+/* Vintage · Cream, khaki and sage (after an Adobe Color "vintage neutral" theme). The darkest swatch, #7b776b, is too light for text on the cream (4.0:1), so the main color is that grey darkened to #46433b. The bars take the sage instead of the gold formula, which vanished against the cream. */
+:root[data-palette="vintage"][data-theme="light"] {
+  --color-bg: #faf2d9;
+  --color-surface: #fffaea;
+  --color-forest: #46433b;
+  --color-forest-light: #aea897;
+  --color-amber: #7f6d36;
+  --color-amber-pale: #fadf8f;
+  --color-amber-strong: #bba76b;
+  --color-amber-deep: #6f5f2e;
+  --color-on-amber: #2a2210;
+  --color-engraving: #bba76b;
+  --color-gold-edge: rgba(187,167,107,0.5);
+  --color-gold-edge-faint: rgba(187,167,107,0.1);
+  --color-male: #c8d3d0;
+  --color-female: #efd0ae;
+  --color-other: #d8cfdb;
+  --color-shadow-tint: #46433b;
+  --color-text-secondary: #5c584d;
+  --color-avatar-well: #2a2822;
+  --color-chrome-band: color-mix(in srgb, #aea897 30%, #faf2d9);
+}
+
+:root[data-palette="vintage"] {
+  --color-map-birth: #6b7a5a;
+  --color-map-death: #7b776b;
+  --color-map-union: #a08a45;
+  --color-map-mixed: #46433b;
+}
+
+:root[data-palette="vintage"][data-theme="dark"] {
+  --color-bg: #1a1812;
+  --color-surface: #25221a;
+  --color-forest: #f3ead0;
+  --color-forest-light: #aea897;
+  --color-amber: #fadf8f;
+  --color-amber-pale: #fae7ad;
+  --color-amber-strong: #d9c27a;
+  --color-amber-deep: #6f5f2e;
+  --color-on-amber: #221b06;
+  --color-engraving: #e3cf8c;
+  --color-gold-edge: rgba(227,207,140,0.4);
+  --color-gold-edge-faint: rgba(227,207,140,0.06);
+  --color-male: #c8d3d0;
+  --color-female: #efd0ae;
+  --color-other: #d8cfdb;
+  --color-text-secondary: #bdb6a2;
+  --color-avatar-well: #ece3c9;
+}

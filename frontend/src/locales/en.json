@@ -603,6 +603,14 @@
     "themeLegend": "Appearance",
     "themeLight": "Light",
     "themeDark": "Dark",
+    "paletteLegend": "Color palette",
+    "palette": {
+      "forest": "Forest",
+      "slate": "Slate",
+      "burgundy": "Burgundy",
+      "sepia": "Sepia",
+      "vintage": "Vintage"
+    },
     "orientationLegend": "Default tree orientation",
     "orientationVertical": "Vertical view",
     "orientationHorizontal": "Horizontal view"

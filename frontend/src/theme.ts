@@ -28,7 +28,31 @@ export function toggleTheme(): Theme {
   return next;
 }
 
+// The app-wide color palette, independent of light/dark: each palette in
+// palettes.css defines both modes. "forest" is the original set of tokens in
+// App.css, so it needs no data-palette attribute at all.
+export const PALETTES = ["forest", "slate", "burgundy", "sepia", "vintage"] as const;
+export type Palette = (typeof PALETTES)[number];
+
+const PALETTE_STORAGE_KEY = "familytree.palette";
+
+export function getPalette(): Palette {
+  const stored = localStorage.getItem(PALETTE_STORAGE_KEY);
+  return PALETTES.includes(stored as Palette) ? (stored as Palette) : "forest";
+}
+
+export function applyPalette(palette: Palette) {
+  if (palette === "forest") delete document.documentElement.dataset.palette;
+  else document.documentElement.dataset.palette = palette;
+}
+
+export function setPalette(palette: Palette) {
+  localStorage.setItem(PALETTE_STORAGE_KEY, palette);
+  applyPalette(palette);
+}
+
 // Runs once at import time (see main.tsx, imported before <App/> renders)
 // so the right theme is already on <html> before React paints anything —
 // avoids a flash of the wrong theme on load.
 applyTheme(getTheme());
+applyPalette(getPalette());
