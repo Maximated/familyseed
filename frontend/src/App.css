@@ -8,6 +8,20 @@
   --color-surface: #ffffff;
   --color-forest: #1b4332;
   --color-forest-light: #74a892;
+  /* The two floating bars over the tree canvas (title bar, action rail).
+     The background toasted with the palette's own gold rather than a new
+     grey: it separates the bars from the canvas without adding a color,
+     and the same formula lands on a tobacco brown in dark mode. Opaque,
+     so the tree is cut off cleanly where it passes under a bar. */
+  --color-chrome-band: color-mix(in srgb, var(--color-engraving) 12%, var(--color-bg));
+  /* The floating title bar's fixed height and its distance from the window
+     edges. --chrome-clear is everything the bar takes from the top of the
+     canvas (gap + bar + gap): the rail and the canvas's own top-edge
+     controls start below it, so they never meet the bar however long the
+     title grows. */
+  --chrome-gap: 0.75rem;
+  --chrome-bar-height: 3.5rem;
+  --chrome-clear: calc(var(--chrome-bar-height) + 2 * var(--chrome-gap));
   --color-male: #c7dce4;
   --color-female: #f0cbb3;
   --color-other: #dccbea;
@@ -182,6 +196,7 @@ body {
 }
 
 .app {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -189,12 +204,25 @@ body {
   background: var(--color-bg);
 }
 
+/* A floating bar over the canvas, as wide as its own content: a short
+   title makes a short bar, a long one stretches it until it runs out of
+   window and the title ellipsizes. Out of flow, so the canvas underneath
+   takes the whole window. */
 .app-header {
-  position: relative;
+  position: absolute;
+  top: var(--chrome-gap);
+  left: var(--chrome-gap);
+  z-index: 15;
+  box-sizing: border-box;
+  height: var(--chrome-bar-height);
+  max-width: calc(100% - 2 * var(--chrome-gap));
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 0.75rem 1.5rem;
+  padding: 0 1rem 0 0.75rem;
+  border-radius: 14px;
+  background: var(--color-chrome-band);
+  box-shadow: 0 4px 16px rgba(27, 67, 50, 0.1);
 }
 
 /* The tree's own title — editable in place, so it gets a distinct
@@ -279,75 +307,28 @@ body {
   gap: 0.4rem;
 }
 
-/* Unlike header-right-actions' deliberate no-plate look, these three
-   (back home / undo / fit-all) sit where a panned-far tree's own lines
-   can visually reach up underneath them — a link passing right behind an
-   icon's own glyph read as the two mixing together, unprofessional in a
-   way the plain empty canvas around them never was. A soft, canvas-
-   colored halo behind each icon (its edge itself blurred, not a hard-
-   edged tile) keeps that from ever happening without turning these into
-   visible buttons sitting on a solid plate. */
-.header-actions .icon-button {
-  position: relative;
-  z-index: 15;
-}
-
-.header-actions .icon-button::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  z-index: -1;
-  border-radius: 50%;
-  background: var(--color-bg);
-  filter: blur(6px);
-}
-
 /* All right-side header actions — search, lineages, add person, create
-   relationship, GEDCOM, orientation, statistics, in that fixed order. No
-   overflow menu any more: duplicates/unrelated/trash/share moved to the
-   tree's own statistics screen off the home list (see TreeStatsView),
-   leaving exactly these seven, few enough to all sit as plain icons.
-
-   Always a vertical rail down the canvas's right edge, in every viewport
-   — not just touch/PWA, the way this used to collapse back into a
-   horizontal row for real mouse/trackpad devices. A horizontal row of
-   7 icons is a worse fit than a vertical one on a phone-width PWA
-   install regardless of input method, and the previous two-layout split
-   only existed to make room for the old collapsible edit menu's own
-   hover-vs-touch behavior, which no longer exists. One layout everywhere
-   is simpler and, per the user's own request, keeps this column out of
-   the title's own horizontal space entirely instead of competing with it
-   for width. Positioned out of flow (like the header-quick-actions it
-   replaces) rather than stacked in normal flow, so .app-header's own
-   height never grows to fit it — the earlier bug where that inflated
-   header cut into the tree canvas underneath it. Same soft canvas-colored
-   halo behind each icon as .header-actions' own left-side icons (see
-   above) — no solid plate/band of its own, just enough of a blurred-edge
-   backdrop that a tree line panned directly behind one of these doesn't
-   visually mix with its glyph. */
+   relationship, GEDCOM, orientation, statistics — as a floating vertical
+   bar on the right, as tall as the icons it holds, so it grows on its own
+   when a tool is added. It starts below the title bar's whole strip (see
+   --chrome-clear), not level with it, so the two never touch even when a
+   long title stretches the top bar all the way across. Fixed to the
+   viewport: it's rendered inside the header, which is now a shrink-to-fit
+   floating box itself, so positioning against it would put this next to
+   the title instead of at the window's edge. */
 .header-right-actions {
-  position: absolute;
-  top: 0.75rem;
-  right: 1.5rem;
+  position: fixed;
+  top: var(--chrome-clear);
+  right: var(--chrome-gap);
+  z-index: 15;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.3rem;
-  z-index: 15;
-}
-
-.header-right-actions .icon-button {
-  position: relative;
-}
-
-.header-right-actions .icon-button::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  z-index: -1;
-  border-radius: 50%;
-  background: var(--color-bg);
-  filter: blur(6px);
+  padding: 0.5rem;
+  border-radius: 14px;
+  background: var(--color-chrome-band);
+  box-shadow: 0 4px 16px rgba(27, 67, 50, 0.1);
 }
 
 /* Touch/PWA's own replacement for .header-right-actions above (see
@@ -1090,8 +1071,10 @@ body {
   pointer-events: none;
 }
 
+/* Below the floating title bar's strip, which now sits over the top of
+   the canvas. */
 .level-nav-top {
-  top: 0.75rem;
+  top: var(--chrome-clear);
 }
 
 .level-nav-bottom {
@@ -3073,7 +3056,7 @@ body {
    the two banners could in principle coexist. */
 .identity-banner {
   position: absolute;
-  top: 4.5rem;
+  top: calc(var(--chrome-clear) + 3rem);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -4188,9 +4171,10 @@ button.btn-outline:disabled {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  background: var(--color-surface);
+  /* Same parchment tone as the tree canvas's floating bars, and no
+     outline either, so the home list and the tree read as one app. */
+  background: var(--color-chrome-band);
   border-radius: 8px;
-  border: 1px solid rgba(27, 67, 50, 0.12);
   transition: box-shadow 150ms ease, transform 150ms ease;
 }
 
