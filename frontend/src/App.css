@@ -76,6 +76,18 @@
   --color-union-hover-shadow: rgba(0, 0, 0, 0.55);
   --color-text-secondary: #374151;
   --color-tree-black: #1c1c1c;
+  /* What used to be written out by hand across the stylesheet, as roles,
+     so a palette (and dark mode) can reach them. Shadows get a tint of
+     their own instead of following --color-forest: that one turns pale
+     in dark mode, and a pale shadow reads as a glow. */
+  --color-shadow-tint: #1b4332;
+  --color-danger: #b00020;
+  --color-danger-soft: #fdecee;
+  --color-warning: #b7791f;
+  --color-input-border: #ccc;
+  --color-divider: #e5e5e5;
+  --color-disabled-bg: #ececec;
+  --color-text-muted: #9ca3af;
   --timeline-width: 132px;
   color-scheme: light;
 }
@@ -100,6 +112,14 @@
   --color-forest: #cfe3d8;
   --color-text-secondary: #a3b3ac;
   --color-tree-black: #e7e7e2;
+  --color-shadow-tint: #000000;
+  --color-danger: #ff8a96;
+  --color-danger-soft: color-mix(in srgb, #ff8a96 14%, transparent);
+  --color-warning: #e0a94a;
+  --color-input-border: color-mix(in srgb, var(--color-forest) 28%, transparent);
+  --color-divider: color-mix(in srgb, var(--color-forest) 14%, transparent);
+  --color-disabled-bg: color-mix(in srgb, var(--color-forest) 10%, transparent);
+  --color-text-muted: #7d8a84;
   --color-amber: #d9b06a;
   --color-amber-pale: #ecc98a;
   --color-amber-strong: #c99a4e;
@@ -222,7 +242,7 @@ body {
   padding: 0 1rem 0 0.75rem;
   border-radius: 14px;
   background: var(--color-chrome-band);
-  box-shadow: 0 4px 16px rgba(27, 67, 50, 0.1);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-shadow-tint) 10%, transparent);
 }
 
 /* The tree's own title — editable in place, so it gets a distinct
@@ -241,7 +261,7 @@ body {
   font-weight: 700;
   margin: 0;
   flex: 0 1 auto;
-  color: rgba(27, 67, 50, 0.85);
+  color: color-mix(in srgb, var(--color-forest) 85%, transparent);
   cursor: pointer;
   padding: 0.15rem 0.5rem;
   border-radius: 6px;
@@ -252,7 +272,7 @@ body {
 }
 
 .tree-title:hover {
-  background: rgba(27, 67, 50, 0.06);
+  background: color-mix(in srgb, var(--color-forest) 6%, transparent);
 }
 
 .tree-title-input {
@@ -266,7 +286,7 @@ body {
      it from being squeezed back down once its own width is set. */
   flex: 0 0 auto;
   max-width: 100%;
-  color: rgba(27, 67, 50, 0.85);
+  color: color-mix(in srgb, var(--color-forest) 85%, transparent);
   background: transparent;
   border: none;
   border-bottom: 2px solid var(--color-amber);
@@ -328,7 +348,7 @@ body {
   padding: 0.5rem;
   border-radius: 14px;
   background: var(--color-chrome-band);
-  box-shadow: 0 4px 16px rgba(27, 67, 50, 0.1);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-shadow-tint) 10%, transparent);
 }
 
 /* Touch/PWA's own replacement for .header-right-actions above (see
@@ -541,7 +561,7 @@ body {
 }
 
 .icon-button-danger:not(:disabled):hover {
-  color: #b00020;
+  color: var(--color-danger);
 }
 
 .icon-button-badged {
@@ -605,7 +625,7 @@ body {
   background-origin: padding-box, padding-box, padding-box, border-box;
   background-clip: padding-box, padding-box, padding-box, border-box;
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(27, 67, 50, 0.15);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-shadow-tint) 15%, transparent);
   padding: 0.75rem;
   transform-origin: top right;
   animation: popoverOpen 420ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -866,7 +886,7 @@ body {
   text-align: left;
   padding: 0.35rem 0.25rem 0.1rem;
   margin-top: 0.2rem;
-  border-top: 1px solid rgba(27, 67, 50, 0.15);
+  border-top: 1px solid color-mix(in srgb, var(--color-forest) 15%, transparent);
   font-size: 0.8rem;
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -910,7 +930,7 @@ body {
   justify-content: center;
   gap: 0.25rem;
   padding: 2rem 1rem;
-  border: 2px dashed rgba(27, 67, 50, 0.3);
+  border: 2px dashed color-mix(in srgb, var(--color-forest) 30%, transparent);
   border-radius: 10px;
   text-align: center;
   cursor: pointer;
@@ -924,7 +944,7 @@ body {
 .gedcom-dropzone:hover,
 .gedcom-dropzone-active {
   border-color: var(--color-amber);
-  background: rgba(224, 122, 41, 0.08);
+  background: color-mix(in srgb, var(--color-amber) 8%, transparent);
 }
 
 .gedcom-dropzone-disabled {
@@ -982,7 +1002,7 @@ body {
 }
 
 .status-error {
-  color: #b00020;
+  color: var(--color-danger);
 }
 
 .main-area {
@@ -1213,7 +1233,7 @@ body {
 .export-option-group {
   display: flex;
   flex-direction: column;
-  border-bottom: 1px solid rgba(27, 67, 50, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-forest) 10%, transparent);
   padding-bottom: 0.4rem;
 }
 
@@ -1546,19 +1566,19 @@ body {
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid rgba(27, 67, 50, 0.12);
+  border: 1px solid color-mix(in srgb, var(--color-forest) 12%, transparent);
   border-radius: 999px;
-  background: rgba(116, 168, 146, 0.35);
+  background: color-mix(in srgb, var(--color-forest-light) 35%, transparent);
   backdrop-filter: blur(10px);
   color: var(--color-forest);
-  box-shadow: 0 4px 16px rgba(27, 67, 50, 0.1);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-shadow-tint) 10%, transparent);
   cursor: pointer;
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
 .legend-trigger:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(27, 67, 50, 0.22);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-shadow-tint) 22%, transparent);
 }
 
 /* Reads as "expand out of this corner" — rotates to point back down-left
@@ -1619,9 +1639,9 @@ body {
   max-width: min(420px, calc(100vw - 64px));
   padding: 0.6rem 1rem;
   border-radius: 10px;
-  background: rgba(116, 168, 146, 0.35);
+  background: color-mix(in srgb, var(--color-forest-light) 35%, transparent);
   backdrop-filter: blur(10px);
-  box-shadow: 0 4px 16px rgba(27, 67, 50, 0.1);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-shadow-tint) 10%, transparent);
   opacity: 0;
   transform: translateY(6px);
   pointer-events: none;
@@ -1848,7 +1868,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(27, 67, 50, 0.08);
+  background: color-mix(in srgb, var(--color-forest) 8%, transparent);
   color: inherit;
   transition: width 180ms ease, height 180ms ease, box-shadow 180ms ease;
 }
@@ -2339,7 +2359,7 @@ body {
   display: flex;
   gap: 1.25rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid rgba(27, 67, 50, 0.15);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-forest) 15%, transparent);
 }
 
 .info-panel-tab {
@@ -2404,7 +2424,7 @@ body {
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.4rem 0.5rem;
-  border: 1px solid rgba(27, 67, 50, 0.15);
+  border: 1px solid color-mix(in srgb, var(--color-forest) 15%, transparent);
   border-radius: 6px;
   font-size: 0.85rem;
 }
@@ -2428,7 +2448,7 @@ body {
   flex-shrink: 0;
   border: none;
   border-radius: 50%;
-  background: rgba(27, 67, 50, 0.7);
+  background: color-mix(in srgb, var(--color-forest) 70%, transparent);
   color: #fff;
   font-size: 0.9rem;
   line-height: 1;
@@ -2449,7 +2469,7 @@ body {
   font-size: 0.85rem;
   padding: 0.4rem 0.8rem;
   border-radius: 6px;
-  border: 1px dashed rgba(27, 67, 50, 0.35);
+  border: 1px dashed color-mix(in srgb, var(--color-forest) 35%, transparent);
   background: none;
   color: var(--color-forest);
   cursor: pointer;
@@ -2598,7 +2618,7 @@ body {
 }
 
 .edit-parents-list li .icon-button:hover {
-  color: #b00020;
+  color: var(--color-danger);
 }
 
 .share-members-list {
@@ -2841,14 +2861,14 @@ body {
   flex: 1;
   min-width: 0;
   padding: 0.6rem 0.75rem;
-  border: 1px solid rgba(27, 67, 50, 0.15);
+  border: 1px solid color-mix(in srgb, var(--color-forest) 15%, transparent);
   border-radius: 6px;
   text-align: center;
 }
 
 .merge-review-column-keep {
   border-color: var(--color-amber);
-  background: rgba(224, 122, 41, 0.06);
+  background: color-mix(in srgb, var(--color-amber) 6%, transparent);
 }
 
 .merge-review-name {
@@ -2869,7 +2889,7 @@ body {
 }
 
 .merge-review-field {
-  border-top: 1px solid rgba(27, 67, 50, 0.1);
+  border-top: 1px solid color-mix(in srgb, var(--color-forest) 10%, transparent);
   padding-top: 0.5rem;
 }
 
@@ -2955,7 +2975,7 @@ body {
    canvas until linked to someone, flagged here so it's obvious who still
    needs work instead of silently missing from the tree. */
 .search-result-item-unlinked {
-  color: #b7791f;
+  color: var(--color-warning);
 }
 
 .search-result-item-unlinked::after {
@@ -2963,7 +2983,7 @@ body {
   margin-left: 0.4rem;
   font-size: 0.5rem;
   vertical-align: middle;
-  color: #b7791f;
+  color: var(--color-warning);
 }
 
 .search-result-item-unlinked:hover {
@@ -2974,6 +2994,9 @@ body {
   color: var(--color-amber);
 }
 
+/* Above everything that floats over the canvas (title bar, rail, the
+   identity banner, popovers, the touch FAB), so an open form dims all of
+   it; below only the photo lightbox, which opens from inside a form. */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -2981,7 +3004,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10;
+  z-index: 30;
   animation: modal-backdrop-in 180ms ease both;
 }
 
@@ -3444,7 +3467,7 @@ body {
 }
 
 .modal-panel fieldset {
-  border: 1px solid #ddd;
+  border: 1px solid var(--color-divider);
   border-radius: 6px;
   margin-bottom: 1rem;
   /* Browsers give <fieldset> a default min-width of its content's
@@ -3501,7 +3524,7 @@ body {
   max-width: 100%;
   padding: 0.3rem 0.1rem;
   border: none;
-  border-bottom: 1px solid rgba(27, 67, 50, 0.3);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-forest) 30%, transparent);
   border-radius: 0;
   background: none;
   color: var(--color-forest);
@@ -3618,7 +3641,7 @@ body {
   border-radius: 50%;
   object-fit: cover;
   margin: 0.25rem 0 0.75rem;
-  border: 1px solid rgba(27, 67, 50, 0.2);
+  border: 1px solid color-mix(in srgb, var(--color-forest) 20%, transparent);
 }
 
 .modal-actions {
@@ -3698,7 +3721,7 @@ body {
 .union-notes-actions button:hover:not(:disabled),
 .field-row button:hover:not(:disabled) {
   border-color: var(--color-forest-light);
-  box-shadow: 0 2px 8px rgba(27, 67, 50, 0.12);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-shadow-tint) 12%, transparent);
 }
 
 /* The main action of a form/modal — was a flat forest-green fill; now the
@@ -3716,7 +3739,7 @@ button.btn-primary {
   background-image: linear-gradient(160deg, var(--color-amber-pale) 0%, var(--color-amber-strong) 55%, var(--color-amber-deep) 100%);
   border-color: transparent;
   color: var(--color-on-amber);
-  box-shadow: 0 6px 16px -4px rgba(138, 106, 48, 0.4);
+  box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--color-amber-deep) 40%, transparent);
 }
 
 .modal-actions button[type="submit"]:hover:not(:disabled),
@@ -3726,7 +3749,7 @@ button.btn-primary {
 button.btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
   filter: brightness(1.05);
-  box-shadow: 0 8px 20px -4px rgba(138, 106, 48, 0.48);
+  box-shadow: 0 8px 20px -4px color-mix(in srgb, var(--color-amber-deep) 48%, transparent);
 }
 
 .modal-actions button[type="submit"]:active:not(:disabled),
@@ -3743,7 +3766,7 @@ button.btn-outline {
 }
 
 button.btn-outline:hover:not(:disabled) {
-  background: rgba(116, 168, 146, 0.12);
+  background: color-mix(in srgb, var(--color-forest-light) 12%, transparent);
   border-color: var(--color-forest);
 }
 
@@ -3753,9 +3776,9 @@ button.btn-outline:hover:not(:disabled) {
 .field-row button:disabled,
 button.btn-primary:disabled,
 button.btn-outline:disabled {
-  background: #ececec;
+  background: var(--color-disabled-bg);
   border-color: transparent;
-  color: #9ca3af;
+  color: var(--color-text-muted);
   font-weight: 600;
   cursor: default;
   box-shadow: none;
@@ -3764,7 +3787,7 @@ button.btn-outline:disabled {
 .danger-zone {
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--color-divider);
 }
 
 .delete-button {
@@ -3772,22 +3795,22 @@ button.btn-outline:disabled {
   font-weight: 700;
   padding: 0.5rem 1.25rem;
   border-radius: 999px;
-  border: 1.5px solid #b00020;
+  border: 1.5px solid var(--color-danger);
   background: var(--color-surface);
-  color: #b00020;
+  color: var(--color-danger);
   cursor: pointer;
   transition: background 150ms ease, box-shadow 150ms ease;
 }
 
 .delete-button:hover:not(:disabled) {
-  background: #fdecee;
-  box-shadow: 0 2px 8px rgba(176, 0, 32, 0.15);
+  background: var(--color-danger-soft);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-danger) 15%, transparent);
 }
 
 .delete-button:disabled {
-  background: #ececec;
+  background: var(--color-disabled-bg);
   border-color: transparent;
-  color: #9ca3af;
+  color: var(--color-text-muted);
   font-weight: 600;
   cursor: default;
 }
@@ -3827,14 +3850,14 @@ button.btn-outline:disabled {
   font-size: 0.85rem;
   padding: 0.3rem 0.7rem;
   border-radius: 6px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-input-border);
   background: var(--color-surface);
   color: var(--color-forest);
   cursor: pointer;
 }
 
 .trash-list li button:hover {
-  background: #f0f0f0;
+  background: color-mix(in srgb, var(--color-forest) 6%, transparent);
 }
 
 /* SwipeRow — content sits above the revealed actions (z-index) with an
@@ -3924,7 +3947,7 @@ button.btn-outline:disabled {
   padding: 2rem 2.25rem;
   width: 360px;
   max-width: calc(100vw - 2rem);
-  box-shadow: 0 8px 24px rgba(27, 67, 50, 0.12);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-shadow-tint) 12%, transparent);
 }
 
 .auth-form h1 {
@@ -3945,7 +3968,7 @@ button.btn-outline:disabled {
 .auth-form input {
   font: inherit;
   padding: 0.5rem 0.6rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-input-border);
   border-radius: 4px;
 }
 
@@ -3966,13 +3989,13 @@ button.btn-outline:disabled {
 .auth-form button[type="submit"]:active:not(:disabled) {
   background: var(--color-forest);
   border-color: var(--color-forest);
-  box-shadow: 0 3px 10px rgba(27, 67, 50, 0.25);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--color-shadow-tint) 25%, transparent);
 }
 
 .auth-form button[type="submit"]:disabled {
-  background: #ececec;
+  background: var(--color-disabled-bg);
   border-color: transparent;
-  color: #9ca3af;
+  color: var(--color-text-muted);
   font-weight: 600;
   cursor: default;
 }
@@ -4002,7 +4025,7 @@ button.btn-outline:disabled {
   content: "";
   flex: 1;
   height: 1px;
-  background: #ddd;
+  background: var(--color-divider);
 }
 
 /* Fixed white/dark-gray regardless of theme, not tied to --color-surface
@@ -4018,7 +4041,7 @@ button.btn-outline:disabled {
   justify-content: center;
   gap: 0.6rem;
   padding: 0.55rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-input-border);
   border-radius: 6px;
   background: #fff;
   color: #3c4043;
@@ -4139,7 +4162,7 @@ button.btn-outline:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(27, 67, 50, 0.08);
+  background: color-mix(in srgb, var(--color-forest) 8%, transparent);
   color: var(--color-forest);
 }
 
@@ -4202,7 +4225,7 @@ button.btn-outline:disabled {
   color: var(--color-forest);
   padding: 0.1rem 0.1rem;
   border: none;
-  border-bottom: 1px solid rgba(27, 67, 50, 0.3);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-forest) 30%, transparent);
   border-radius: 0;
   background: none;
 }
@@ -4246,9 +4269,9 @@ button.btn-outline:disabled {
 }
 
 .home-create-button:hover {
-  background: rgba(116, 168, 146, 0.12);
+  background: color-mix(in srgb, var(--color-forest-light) 12%, transparent);
   border-color: var(--color-forest);
-  box-shadow: 0 2px 8px rgba(27, 67, 50, 0.12);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-shadow-tint) 12%, transparent);
 }
 
 .home-footer-credit {
@@ -4276,7 +4299,7 @@ button.btn-outline:disabled {
 
 .home-update-badge {
   font-weight: 600;
-  color: #b00020;
+  color: var(--color-danger);
   opacity: 1;
   animation: home-update-blink 1.4s ease-in-out infinite;
 }
@@ -4302,7 +4325,7 @@ button.btn-outline:disabled {
   font: inherit;
   padding: 0.3rem 0.1rem;
   border: none;
-  border-bottom: 1px solid rgba(27, 67, 50, 0.3);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-forest) 30%, transparent);
   border-radius: 0;
   background: none;
   min-width: 240px;
@@ -4322,7 +4345,7 @@ button.btn-outline:disabled {
   width: 100%;
   font: inherit;
   padding: 0.4rem 0.6rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-input-border);
   border-radius: 4px;
 }
 
@@ -4332,7 +4355,7 @@ button.btn-outline:disabled {
   padding: 0.25rem;
   max-height: 180px;
   overflow-y: auto;
-  border: 1px solid #eee;
+  border: 1px solid var(--color-divider);
   border-radius: 6px;
   background: var(--color-surface);
 }
@@ -4351,7 +4374,7 @@ button.btn-outline:disabled {
 }
 
 .person-picker-results button:hover {
-  background: rgba(224, 122, 41, 0.1);
+  background: color-mix(in srgb, var(--color-amber) 10%, transparent);
   color: var(--color-amber);
 }
 
@@ -4388,7 +4411,7 @@ button.btn-outline:disabled {
 }
 
 .settings-section {
-  border: 1px solid rgba(27, 67, 50, 0.15);
+  border: 1px solid color-mix(in srgb, var(--color-forest) 15%, transparent);
   border-radius: 10px;
   padding: 1rem 1.25rem 1.25rem;
   background: var(--color-surface);
@@ -4420,7 +4443,7 @@ button.btn-outline:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(27, 67, 50, 0.08);
+  background: color-mix(in srgb, var(--color-forest) 8%, transparent);
   color: var(--color-forest);
 }
 
@@ -4438,7 +4461,7 @@ button.btn-outline:disabled {
   flex: 1;
   min-width: 0;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-input-border);
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-forest);
@@ -4469,7 +4492,7 @@ button.btn-outline:disabled {
   top: 50%;
   transform: translateY(-50%);
   display: flex;
-  color: rgba(27, 67, 50, 0.25);
+  color: color-mix(in srgb, var(--color-forest) 25%, transparent);
   pointer-events: auto;
 }
 
@@ -4488,9 +4511,9 @@ button.btn-outline:disabled {
   padding: 0.25rem;
   max-height: 220px;
   overflow-y: auto;
-  border: 1px solid #e5e5e5;
+  border: 1px solid var(--color-divider);
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 }
 
@@ -4508,7 +4531,7 @@ button.btn-outline:disabled {
 
 .place-input-results li[role="option"]:hover,
 .place-input-results li[role="option"].is-active {
-  background: rgba(224, 122, 41, 0.1);
+  background: color-mix(in srgb, var(--color-amber) 10%, transparent);
   color: var(--color-amber);
 }
 
@@ -4528,7 +4551,7 @@ button.btn-outline:disabled {
   padding: 0.15rem 0.5rem 0;
   font-size: 0.65rem;
   text-align: right;
-  color: #9ca3af;
+  color: var(--color-text-muted);
 }
 
 /* Tree map (MapView.tsx) */
@@ -4577,7 +4600,7 @@ button.btn-outline:disabled {
   min-height: 280px;
   border-radius: 6px;
   overflow: hidden;
-  border: 1px solid #e5e5e5;
+  border: 1px solid var(--color-divider);
 }
 
 .map-view-empty {
@@ -4590,7 +4613,7 @@ button.btn-outline:disabled {
   margin: 0;
   padding: 0.8rem 1rem;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.95);
+  background: color-mix(in srgb, var(--color-surface) 95%, transparent);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
   font-size: 0.9rem;
   text-align: center;
@@ -4636,7 +4659,7 @@ button.btn-outline:disabled {
 
 .locate-places-list > li {
   padding: 0.6rem 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--color-divider);
 }
 
 .locate-places-list > li.is-applied {
@@ -4876,8 +4899,8 @@ button.btn-outline:disabled {
 }
 
 .title-row {
-  border: 1px solid rgba(27, 67, 50, 0.18);
-  border-left: 3px solid rgba(27, 67, 50, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-forest) 18%, transparent);
+  border-left: 3px solid color-mix(in srgb, var(--color-forest) 18%, transparent);
   border-radius: 8px;
   padding: 0.5rem 0.65rem 0.4rem;
 }
@@ -4933,7 +4956,7 @@ button.btn-outline:disabled {
   height: 26px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(27, 67, 50, 0.25);
+  border: 1px solid color-mix(in srgb, var(--color-forest) 25%, transparent);
   background: none;
   color: var(--color-text-secondary);
   font-size: 1.1rem;
@@ -4942,8 +4965,8 @@ button.btn-outline:disabled {
 }
 
 .title-remove:hover {
-  color: #b91c1c;
-  border-color: #b91c1c;
+  color: var(--color-danger);
+  border-color: var(--color-danger);
 }
 
 .titles-add {
@@ -4960,5 +4983,5 @@ button.btn-outline:disabled {
 
 .titles-add:hover {
   border-style: solid;
-  background: rgba(27, 67, 50, 0.06);
+  background: color-mix(in srgb, var(--color-forest) 6%, transparent);
 }

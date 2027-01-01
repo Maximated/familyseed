@@ -38,5 +38,6 @@ Work happens from more than one machine. **Run `git fetch` and compare with `ori
 ## Conventions
 
 - Every visible string goes through i18n, in all three locales (`frontend/src/locales/{es,en,pl}.json`).
+- Every color goes through the tokens at the top of `App.css` (`--color-*`, with their dark-mode values), never a literal, so palettes and dark mode reach it. Tints are `color-mix(in srgb, var(--color-…) N%, transparent)`. Shadows use `--color-shadow-tint`, not `--color-forest`, which turns pale in dark mode. The only literals left on purpose are neutrals that never change: black shadows and backdrops, the photo lightbox, white text on filled buttons, the gold crown and the Google button.
 - Comments explain *why*, not what. Keep the style of the existing comments.
 - The Safari-on-27" monitor quirks and Brave's inverted colors belong to the user's own setup. They are not app bugs to chase.
