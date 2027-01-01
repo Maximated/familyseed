@@ -60,6 +60,8 @@
     "linkPeople": "Link two people",
     "orientationHorizontal": "Horizontal view",
     "orientationVertical": "Vertical view",
+    "themeDark": "Dark mode",
+    "themeLight": "Light mode",
     "expandAncestors": "Show more ancestors",
     "collapseAncestors": "Show fewer ancestors",
     "expandDescendants": "Show more descendants",

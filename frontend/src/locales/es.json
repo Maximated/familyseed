@@ -60,6 +60,8 @@
     "linkPeople": "Crear relación entre dos personas",
     "orientationHorizontal": "Vista horizontal",
     "orientationVertical": "Vista vertical",
+    "themeDark": "Modo oscuro",
+    "themeLight": "Modo claro",
     "expandAncestors": "Mostrar más ascendientes",
     "collapseAncestors": "Mostrar menos ascendientes",
     "expandDescendants": "Mostrar más descendientes",

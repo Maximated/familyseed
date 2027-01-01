@@ -31,12 +31,15 @@ import Legend from "./Legend";
 import HoverPreview from "./HoverPreview";
 import CardActionBubble from "./CardActionBubble";
 import { isHoverCapable } from "./input";
+import { getTheme, toggleTheme, type Theme } from "./theme";
 import InfoPanel, { type InfoPanelData, type InfoPanelSection } from "./InfoPanel";
 import StatisticsPanel from "./StatisticsPanel";
 import { unionMarkMarkup, UnionMarkIcon } from "./unionMarkIcons";
 import {
   ArrowLeftIcon,
   ArrowUpDownIcon,
+  MoonIcon,
+  SunIcon,
   BarChartIcon,
   CrownIcon,
   GitBranchIcon,
@@ -850,6 +853,7 @@ function App() {
   const statsHoverTimerRef = useRef<number | undefined>(undefined);
 
   const [error, setError] = useState<string | null>(null);
+  const [theme, setThemeState] = useState<Theme>(getTheme());
   const [loading, setLoading] = useState(true);
   const [canGoBack, setCanGoBack] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -3402,6 +3406,22 @@ function App() {
         title={orientation === "vertical" ? t("app.orientationHorizontal") : t("app.orientationVertical")}
       >
         <SwitchOrientationIcon />
+      </button>
+
+      {/* The same app-wide setting as Settings → Theme, one click away from
+          the tree, where dark mode is most often wanted. Shows the mode it
+          switches to, like the orientation button above. */}
+      <button
+        type="button"
+        className="icon-button"
+        onClick={() => {
+          setThemeState(toggleTheme());
+          setShowMobileActions(false);
+        }}
+        aria-label={theme === "light" ? t("app.themeDark") : t("app.themeLight")}
+        title={theme === "light" ? t("app.themeDark") : t("app.themeLight")}
+      >
+        {theme === "light" ? <MoonIcon /> : <SunIcon />}
       </button>
 
       <div

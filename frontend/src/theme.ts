@@ -22,6 +22,12 @@ export function setTheme(theme: Theme) {
   applyTheme(theme);
 }
 
+export function toggleTheme(): Theme {
+  const next = getTheme() === "light" ? "dark" : "light";
+  setTheme(next);
+  return next;
+}
+
 // Runs once at import time (see main.tsx, imported before <App/> renders)
 // so the right theme is already on <html> before React paints anything —
 // avoids a flash of the wrong theme on load.
