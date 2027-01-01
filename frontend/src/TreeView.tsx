@@ -159,6 +159,17 @@ function hasMoreDescendants(personId: string, currentLevels: number, people: Tre
   return levelFrontier(personId, currentLevels + 1, "children", people).size > 0;
 }
 
+// How many generations actually exist above/below someone, capped at
+// `levels`. The tree opens (and "show everything" widens) to FIT_ALL_DEPTH,
+// far past any real tree, so a "show fewer" step has to start from the
+// depth really on screen: stepping down from 50 one level at a time meant
+// dozens of presses that changed nothing before the first visible one.
+function realDepth(personId: string, levels: number, direction: "parents" | "children", people: TreePerson[]): number {
+  let depth = 0;
+  while (depth < levels && levelFrontier(personId, depth + 1, direction, people).size > 0) depth++;
+  return depth;
+}
+
 // family-chart's own "always show main's siblings" (setShowSiblingsOfMain,
 // which this app leaves permanently on — see the spec's own "los hermanos
 // se muestran siempre") looks siblings up straight off raw rels.parents,
@@ -2732,8 +2743,10 @@ function App() {
   function handleAncestorLevelsChange(delta: 1 | -1) {
     const chart = chartRef.current;
     if (!chart || !mainPersonId) return;
-    const min = minAncestorLevels(mainPersonId, treeDataRef.current);
-    const next = Math.max(min, ancestorLevels + delta);
+    const people = treeDataRef.current;
+    const min = minAncestorLevels(mainPersonId, people);
+    const from = delta < 0 ? realDepth(mainPersonId, ancestorLevels, "parents", people) : ancestorLevels;
+    const next = Math.max(min, from + delta);
     if (next === ancestorLevels) return;
     setAncestorLevels(next);
     chart.setAncestryDepth(next);
@@ -2742,8 +2755,9 @@ function App() {
 
   function handleDescendantLevelsChange(delta: 1 | -1) {
     const chart = chartRef.current;
-    if (!chart) return;
-    const next = Math.max(0, descendantLevels + delta);
+    if (!chart || !mainPersonId) return;
+    const from = delta < 0 ? realDepth(mainPersonId, descendantLevels, "children", treeDataRef.current) : descendantLevels;
+    const next = Math.max(0, from + delta);
     if (next === descendantLevels) return;
     setDescendantLevels(next);
     chart.setProgenyDepth(next);
@@ -3321,9 +3335,11 @@ function App() {
   const mainPerson = treeData.find((person) => person.id === mainPersonId) ?? null;
   const mainPersonName = mainPerson ? `${mainPerson.data["first name"]} ${mainPerson.data["last name"]}`.trim() : null;
   const canExpandAncestors = mainPersonId ? hasMoreAncestors(mainPersonId, ancestorLevels, treeData) : false;
-  const canCollapseAncestors = mainPersonId ? ancestorLevels > minAncestorLevels(mainPersonId, treeData) : false;
+  const canCollapseAncestors = mainPersonId
+    ? realDepth(mainPersonId, ancestorLevels, "parents", treeData) > minAncestorLevels(mainPersonId, treeData)
+    : false;
   const canExpandDescendants = mainPersonId ? hasMoreDescendants(mainPersonId, descendantLevels, treeData) : false;
-  const canCollapseDescendants = descendantLevels > 0;
+  const canCollapseDescendants = mainPersonId ? realDepth(mainPersonId, descendantLevels, "children", treeData) > 0 : false;
 
   // Search, lineages, add person, create relationship, GEDCOM, orientation,
   // statistics — the same 7 actions either way. Desktop renders them as a
@@ -3499,7 +3515,11 @@ function App() {
 
   return (
     <div className={`app${orientation === "horizontal" ? " app-orientation-horizontal" : ""}`}>
-      <header className="app-header">
+      {/* With nothing left to add or remove above, the top chip fades out
+          (see .level-nav-row in App.css), and the title bar takes its
+          room back for a long name instead of stopping short of an empty
+          space. */}
+      <header className={`app-header${canExpandAncestors || canCollapseAncestors ? "" : " app-header-wide"}`}>
         <div className="header-actions">
           <Link to="/" className="icon-button" aria-label={t("app.backHome")} title={t("app.backHome")}>
             <HomeIcon />

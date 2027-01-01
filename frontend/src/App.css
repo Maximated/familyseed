@@ -269,6 +269,11 @@ body {
   background: var(--color-chrome-glass);
   backdrop-filter: blur(12px);
   box-shadow: 0 4px 16px color-mix(in srgb, var(--color-shadow-tint) 10%, transparent);
+  transition: max-width 200ms ease;
+}
+
+.app-header-wide {
+  max-width: calc(100% - 2 * var(--chrome-gap));
 }
 
 /* The tree's own title — editable in place, so it gets a distinct
