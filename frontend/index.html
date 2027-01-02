@@ -21,6 +21,10 @@
     <title>FamilySeed</title>
   </head>
   <body>
+    <!-- See .status-bar-strip in App.css: keeps iOS 26 from blurring the
+         top of the installed app. A real element, outside React, so it is
+         there from the first paint on every screen. -->
+    <div class="status-bar-strip" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

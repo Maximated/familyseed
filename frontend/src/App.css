@@ -168,6 +168,33 @@ body {
   color: var(--color-forest);
 }
 
+/* iOS 26 draws a soft blur under the status bar of an installed web app
+   whenever content scrolls beneath it (the Liquid Glass scroll edge), so
+   the home list and the tree smeared under the clock. WebKit skips that
+   blur, and fills the status bar with a flat color instead, when a fixed,
+   full-width, opaque box taller than 10px touches the top edge. Only in
+   the installed app: in a browser tab there is no status bar to fill, and
+   the strip would just hide a sliver of the page. */
+.status-bar-strip {
+  display: none;
+}
+
+@media (display-mode: standalone) {
+  .status-bar-strip {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 12px;
+    /* Above the floating bars and banners (15–16), below the modal
+       backdrop (30), which dims it along with everything else. */
+    z-index: 20;
+    background: var(--color-bg);
+    pointer-events: none;
+  }
+}
+
 /* Shared "bento-claude" restyle helpers — a fine gold hairline edge and an
    etched certificate-style linework texture, used together across panels,
    tiles, and cards so the whole app reads as one family archive rather
